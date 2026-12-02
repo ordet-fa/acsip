@@ -1,0 +1,80 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/airgap-review-cli/crates/airgap-core",
+    "apps/airgap-review-cli/crates/airgap-cli",
+    "apps/airgap-review-cli/crates/airgap-tui",
+]
+exclude = [
+    "apps/airgap-review-cli/crates/airgap-core/fuzz",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.83"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/NoH/acsip"
+authors = ["NoH ACSIP contributors"]
+
+[workspace.dependencies]
+# Core crypto — direct libsodium, no wrappers (ADR-0008: no novel primitives)
+libsodium-sys-stable = "1.22"
+
+# Zeroization
+zeroize = { version = "1.8", features = ["derive"] }
+
+# Errors
+thiserror = "2.0"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# CLI
+clap = { version = "4.5", features = ["derive", "env"] }
+
+# TUI
+ratatui = "0.29"
+crossterm = "0.28"
+
+# YubiKey / PKCS#11
+cryptoki = "0.6"
+
+# Hashing (release verifier)
+sha2 = "0.10"
+
+# Internal crates (pinned to same version)
+airgap-core = { path = "apps/airgap-review-cli/crates/airgap-core", version = "0.0.0" }
+airgap-tui = { path = "apps/airgap-review-cli/crates/airgap-tui", version = "0.0.0" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
+debug = false
+panic = "abort"
+
+[profile.dev]
+debug = true
+opt-level = 0
+
+[profile.fuzz]
+inherits = "dev"
+debug-assertions = true
+overflow-checks = true
+opt-level = 1
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+rust_2018_idioms = "deny"
+
+[workspace.lints.clippy]
+all = "deny"
+pedantic = "warn"
+nursery = "warn"
+# Allow some pedantic lints that are wrong for this project
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Prepare-commit-msg hook
+#
+# Appends a Signed-off-by trailer matching the developer certificate of
+# origin (DCO), per CONTRIBUTING.md rule 1.
+#
+# Installed by `make install`:
+#   git config core.hooksPath scripts/git-hooks
+
+set -euo pipefail
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="${2:-}"
+
+# Skip for merge commits, squash commits, or amend with no edit — the
+# sign-off should already be present.
+case "$COMMIT_SOURCE" in
+    merge|squash|commit)
+        exit 0
+        ;;
+esac
+
+# Skip if sign-off already present
+if grep -q '^Signed-off-by:' "$COMMIT_MSG_FILE"; then
+    exit 0
+fi
+
+NAME="$(git config user.name || true)"
+EMAIL="$(git config user.email || true)"
+
+if [ -z "$NAME" ] || [ -z "$EMAIL" ]; then
+    echo "warning: user.name or user.email not set; skipping DCO sign-off" >&2
+    exit 0
+fi
+
+# Append a blank line and the sign-off if the message does not already
+# end with one.
+if ! tail -c 1 "$COMMIT_MSG_FILE" | grep -q '^$'; then
+    printf '\n\n' >> "$COMMIT_MSG_FILE"
+fi
+printf 'Signed-off-by: %s <%s>\n' "$NAME" "$EMAIL" >> "$COMMIT_MSG_FILE"
