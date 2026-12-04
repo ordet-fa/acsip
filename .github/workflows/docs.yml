@@ -61,7 +61,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.check.outputs.exists == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/site
+          path: site
 
   deploy:
     name: Deploy docs
