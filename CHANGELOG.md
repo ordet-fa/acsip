@@ -26,7 +26,7 @@ standard SemVer applies.
 
 - (in progress)
 
-## [0.0.0] — 2026-12-02
+## [0.0.0] — 2026-12-05
 
 Initial scaffold. No functional code. Contains the project's
 non-code artifacts that define the plan and the contract.
@@ -59,6 +59,19 @@ non-code artifacts that define the plan and the contract.
 - **Git hooks:** DCO sign-off via `prepare-commit-msg`
 - **CI skeleton:** GitHub Actions workflows for CI, security scans,
   fuzzing, and docs
+- **Module READMEs and docs site pages:** 5 module READMEs and
+  5 module docs-site pages (Batch 7)
+- **Docs site config:** MkDocs Material config, docs index, guides
+  index, community guides, operator guides (Batch 8)
+- **Script stubs:** 7 fail-loudly stubs (verify-kats, deploy-staging,
+  teardown-staging, build-reproducible, verify-reproducible,
+  commit-fuzz-corpus, gen-wg-client) — each references its implementing
+  ticket (Batch 9)
+- **Context reload tooling:** `prompt.md`, `scripts/context.sh`
+- **GitHub setup tooling:** `scripts/github-setup.sh`,
+  `docs/runbooks/github-setup.md`
+- **Scaffold verifier:** `scripts/verify-scaffold.sh`
+- **Commit message validator:** `scripts/git-hooks/commit-msg`
 
 ### Security
 

@@ -58,6 +58,10 @@ submitters are low-literacy; some face physical risk.
     a new chat,** assume your context is partially lost. Before doing
     anything substantive, re-read this prompt and re-request the
     bootstrap.
+11. **The repository is public.** Do not propose or generate content
+    that could compromise a live deployment: staging URLs, operator
+    identities, real bot tokens, real hostnames, real submissions.
+    ADR-0009 strict contribution policy applies. Fixtures are synthetic.
 
 **Project constants — do not re-derive, do not propose changing
 without an ADR:**
