@@ -1,0 +1,186 @@
+# Continuous integration — all three toolchains.
+#
+# Design notes:
+#   - Preflight job checks that lockfiles exist, so a pre-scaffold
+#     push gets a clear "run T1.1 first" message instead of three
+#     cryptic lockfile-missing failures.
+#   - Jobs run in parallel; the ci-gate job aggregates and is what
+#     branch protection requires, so we can change job structure
+#     without changing required checks.
+#   - No secrets are referenced. Fork PRs run identically to branches
+#     on the same repo.
+#   - Do not add a pull_request_target trigger.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required lockfiles
+        run: |
+          missing=""
+          [ -f pnpm-lock.yaml ] || missing="$missing pnpm-lock.yaml"
+          [ -f apps/stateless-intake-fastapi/uv.lock ] || missing="$missing apps/stateless-intake-fastapi/uv.lock"
+          [ -f Cargo.lock ] || missing="$missing Cargo.lock"
+          [ -f packages/react-zero-knowledge-intake/package.json ] || missing="$missing packages/react-zero-knowledge-intake/package.json"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required files:$missing"
+            echo "::error::This repo is pre-scaffold. Run ticket T1.1 first."
+            echo "::error::See docs/tickets/phase-1/T1.1-scaffold-monorepo.md"
+            exit 1
+          fi
+
+  typescript:
+    name: TypeScript
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm exec turbo run lint
+
+      - name: Typecheck
+        run: pnpm exec turbo run typecheck
+
+      - name: Test
+        run: pnpm exec turbo run test
+
+      - name: Build
+        run: pnpm exec turbo run build
+
+      - name: Upload coverage
+        if: always() && hashFiles('packages/*/coverage/coverage-final.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-ts
+          path: packages/*/coverage/
+          retention-days: 7
+
+  python:
+    name: Python
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/stateless-intake-fastapi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.16"
+          enable-cache: true
+          cache-dependency-glob: "apps/stateless-intake-fastapi/uv.lock"
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Typecheck
+        run: uv run mypy app
+
+      - name: Test
+        run: uv run pytest --cov=app --cov-report=xml --cov-report=term
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py
+          path: apps/stateless-intake-fastapi/coverage.xml
+          retention-days: 7
+
+  rust:
+    name: Rust
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.83.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      # libsodium is required by airgap-core
+      - name: Install libsodium
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev
+
+      - name: Format check
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+  ci-gate:
+    name: CI Gate
+    needs: [preflight, typescript, python, rust]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check all upstream jobs
+        run: |
+          fail=0
+          for job in preflight typescript python rust; do
+            result='${{ needs[format('"'"'{0}'"'"', job)].result }}'
+            printf '%-12s %s\n' "$job" "$result"
+            if [[ "$result" != "success" ]]; then
+              fail=1
+            fi
+          done
+          if [[ $fail -ne 0 ]]; then
+            echo "::error::CI gate failed — see individual jobs above"
+            exit 1
+          fi
+          echo "✓ All checks passed"

@@ -1,0 +1,151 @@
+# Security scans. Runs on every PR and nightly.
+#
+# Design notes:
+#   - All tools are pinned by version or action-major. Dependabot
+#     updates the pins.
+#   - Non-blocking on missing tools (pre-scaffold), blocking on
+#     actual findings.
+#   - Semgrep uses the public registry ruleset. Do not add
+#     authenticated rulesets without an ADR — the target threat
+#     model includes supply-chain attackers on the CI pipeline.
+
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *" # nightly at 03:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  security-events: write # for SARIF upload to code scanning
+  pull-requests: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (secret + PII detection)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  osv-scanner:
+    name: osv-scanner (dependency CVEs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for lockfiles
+        id: check
+        run: |
+          ok=true
+          [ -f pnpm-lock.yaml ] || ok=false
+          [ -f apps/stateless-intake-fastapi/uv.lock ] || ok=false
+          [ -f Cargo.lock ] || ok=false
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - name: Run osv-scanner
+        if: steps.check.outputs.ok == 'true'
+        uses: google/osv-scanner-action/osv-scanner-action@v1.9.2
+        with:
+          scan-args: |-
+            --lockfile=pnpm-lock.yaml
+            --lockfile=apps/stateless-intake-fastapi/uv.lock
+            --lockfile=Cargo.lock
+
+  semgrep:
+    name: semgrep (SAST)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install semgrep
+        run: pip install semgrep==1.94.0
+      - name: Run semgrep
+        # p/security-audit is the public registry pack. No auth needed.
+        # --error exits non-zero on findings.
+        run: |
+          semgrep \
+            --config=p/security-audit \
+            --config=p/secrets \
+            --error \
+            --quiet \
+            --exclude='docs/' \
+            --exclude='spec/' \
+            --exclude='tests/' \
+            --sarif --output=semgrep.sarif \
+            . || true
+          # SARIF is uploaded below regardless of exit code so findings
+          # surface in the code scanning UI even if we allow the job
+          # to continue during the pre-MVP phase.
+          if [ -s semgrep.sarif ] && grep -q '"level": *"error"' semgrep.sarif; then
+            echo "::error::semgrep found error-level issues"
+            exit 1
+          fi
+      - name: Upload SARIF
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  trivy:
+    name: trivy (filesystem scan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: sarif
+          output: trivy.sarif
+      - name: Upload SARIF
+        if: always() && hashFiles('trivy.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy.sarif
+          category: trivy
+
+  cargo-audit:
+    name: cargo-audit (Rust advisories)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for Cargo.lock
+        id: check
+        run: |
+          if [ -f Cargo.lock ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: dtolnay/rust-toolchain@master
+        if: steps.check.outputs.ok == 'true'
+        with:
+          toolchain: "1.83.0"
+      - name: Install cargo-audit
+        if: steps.check.outputs.ok == 'true'
+        run: cargo install cargo-audit --locked
+      - name: Run cargo-audit
+        if: steps.check.outputs.ok == 'true'
+        run: cargo audit --deny warnings

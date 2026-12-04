@@ -1,0 +1,15 @@
+# Default
+*                           @noh-lead
+
+# Security-sensitive paths — require crypto reviewer
+/docs/spec/                 @noh-lead @noh-crypto
+/packages/react-zero-knowledge-intake/src/crypto/  @noh-lead @noh-crypto
+/crates/airgap-core/        @noh-lead @noh-crypto
+/apps/stateless-intake-fastapi/app/core/security.py  @noh-lead @noh-crypto
+
+# Module ownership
+/packages/react-zero-knowledge-intake/   @noh-frontend
+/apps/stateless-intake-fastapi/          @noh-backend
+/apps/airgap-review-cli/                 @noh-rust
+/infra/hardened-intake-infra/            @noh-devops
+/docs/                                   @noh-lead

@@ -1,0 +1,32 @@
+# Configure the "New Issue" chooser.
+#
+# The bug report, feature request, and security-adjacent templates are
+# the three supported paths. Anything else (support questions, design
+# discussions) should go to Discussions, not the issue tracker.
+#
+# Security vulnerabilities MUST NOT go to the issue tracker. The
+# security contact is documented below and in SECURITY.md.
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/NoH/acsip/security/advisories/new
+    about: >-
+      Report a security vulnerability privately. Do NOT open a public
+      issue. See SECURITY.md for the PGP path if GitHub advisories are
+      not available.
+
+  - name: Documentation and specifications
+    url: https://noh.github.io/acsip/
+    about: >-
+      The protocol spec, ADRs, tickets, and operator runbooks are
+      published here. Read before opening an issue if your question
+      is "how does this work".
+
+  - name: Support questions
+    url: https://github.com/NoH/acsip/discussions
+    about: >-
+      General usage, installation, and deployment questions go to
+      Discussions, not the issue tracker. See SUPPORT.md for what
+      we can and cannot help with.

@@ -1,0 +1,77 @@
+# Documentation site.
+#
+# Design notes:
+#   - Builds on every PR touching docs/ and on main.
+#   - Deploys to GitHub Pages on main via the official Pages action.
+#   - Requires repo settings: Settings → Pages → Source: GitHub Actions.
+#   - Preflight check skips gracefully if mkdocs.yml does not yet
+#     exist (T1.6 adds it).
+
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for mkdocs config
+        id: check
+        run: |
+          if [ -f docs/mkdocs.yml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::docs/mkdocs.yml not found (T1.6). Skipping build."
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.exists == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install mkdocs
+        if: steps.check.outputs.exists == 'true'
+        run: pip install mkdocs-material mike
+      - name: Build
+        if: steps.check.outputs.exists == 'true'
+        run: mkdocs build --strict -f docs/mkdocs.yml
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && steps.check.outputs.exists == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/site
+
+  deploy:
+    name: Deploy docs
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

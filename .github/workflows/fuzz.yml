@@ -1,0 +1,114 @@
+# Nightly fuzzing. Not run on PRs (5 min × multiple targets is
+# wasteful and PRs do not change fuzz targets often).
+#
+# Design notes:
+#   - Nightly runs against main.
+#   - Crash artifacts are uploaded as workflow artifacts and the
+#     workflow fails so maintainers are notified.
+#   - Committed corpus grows via a bot PR (see scripts/commit-fuzz-corpus.sh,
+#     T6.3). This workflow does not auto-commit.
+
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # nightly at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      max_total_time:
+        description: "Seconds per target"
+        required: false
+        default: "300"
+
+concurrency:
+  group: fuzz-${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MAX_TOTAL_TIME: ${{ github.event.inputs.max_total_time || '300' }}
+
+jobs:
+  fuzz-rust:
+    name: cargo-fuzz (envelope parser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for fuzz target
+        id: check
+        run: |
+          if [ -f apps/airgap-review-cli/crates/airgap-core/fuzz/Cargo.toml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Fuzz target not yet implemented (T4.2). Skipping."
+          fi
+      - uses: dtolnay/rust-toolchain@nightly
+        if: steps.check.outputs.exists == 'true'
+      - name: Install libsodium
+        if: steps.check.outputs.exists == 'true'
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev
+      - name: Install cargo-fuzz
+        if: steps.check.outputs.exists == 'true'
+        run: cargo install cargo-fuzz --locked
+      - name: Run fuzz
+        if: steps.check.outputs.exists == 'true'
+        working-directory: apps/airgap-review-cli/crates/airgap-core
+        run: |
+          cargo +nightly fuzz run fuzz_parse -- \
+            -max_total_time=$MAX_TOTAL_TIME \
+            -rss_limit_mb=4096 \
+            -timeout=10
+      - name: Upload crash artifacts
+        if: failure() && steps.check.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-rust-crashes
+          path: apps/airgap-review-cli/crates/airgap-core/fuzz/artifacts/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  fuzz-python:
+    name: atheris (HTTP body + envelope)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/stateless-intake-fastapi
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for fuzz target
+        id: check
+        run: |
+          if [ -f fuzz/http_body.py ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Fuzz target not yet implemented (T6.3). Skipping."
+          fi
+      - uses: astral-sh/setup-uv@v5
+        if: steps.check.outputs.exists == 'true'
+        with:
+          version: "0.11.16"
+          enable-cache: true
+          cache-dependency-glob: "apps/stateless-intake-fastapi/uv.lock"
+      - name: Install deps + atheris
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          uv sync --frozen
+          uv pip install atheris
+      - name: Run fuzz
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          uv run python fuzz/http_body.py -max_total_time=$MAX_TOTAL_TIME
+      - name: Upload crash artifacts
+        if: failure() && steps.check.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-python-crashes
+          path: apps/stateless-intake-fastapi/fuzz/crashes/
+          retention-days: 30
+          if-no-files-found: ignore
