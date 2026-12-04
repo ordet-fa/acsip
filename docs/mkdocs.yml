@@ -1,24 +1,11 @@
-# MkDocs Material configuration for the NoH ACSIP docs site.
-#
-# Build:  make docs-build   (runs mkdocs build --strict)
-# Serve:  make docs-serve   (runs mkdocs serve on http://127.0.0.1:8000)
-#
-# Versioning: mike (the "version" provider below). Each release tags
-# a new version; the site shows a version selector.
-#
-# This site is English-only at launch. Persian/Dari pages will set
-# `dir="rtl"` via a plugin added at T1.6 when those pages land. The
-# submitter-facing UI (which IS RTL) is part of the client package,
-# not this docs site.
-
 site_name: NoH ACSIP
 site_description: >-
   Anonymous Citizen & Stateless Ingestion Protocol — a zero-knowledge
   submission pipeline for vulnerable populations.
 site_url: https://noh.github.io/acsip/
 site_author: NoH
-repo_url: https://github.com/NoH/acsip
-repo_name: NoH/acsip
+repo_url: https://github.com/ordet-fa/acsip
+repo_name: ordet-fa/acsip
 edit_uri: edit/main/docs/
 
 docs_dir: .
@@ -26,30 +13,25 @@ site_dir: ../site
 
 copyright: >-
   NoH ACSIP is licensed under mixed licenses — see
-  <a href="https://github.com/NoH/acsip/blob/main/LICENSE-NOTICE.md">LICENSE-NOTICE.md</a>.
+  <a href="https://github.com/ordet-fa/acsip/blob/main/LICENSE-NOTICE.md">LICENSE-NOTICE.md</a>.
 
 theme:
   name: material
   language: en
   features:
-    # Navigation
     - navigation.tabs
     - navigation.sections
     - navigation.indexes
     - navigation.top
     - navigation.footer
     - navigation.tracking
-    # Content
     - content.code.copy
     - content.code.annotate
     - content.tabs.link
     - content.tooltips
-    # Search
     - search.highlight
     - search.suggest
     - search.share
-    # Note: NO analytics, NO tracking, NO third-party scripts.
-    # Per ADR-0017, this site must not load remote code.
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -66,39 +48,26 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   font:
-    # Fonts are served from Google Fonts CDN by Material's default.
-    # That is a third-party request, which ADR-0017 forbids.
-    # We disable Material's font loading and rely on system fonts.
-    # If you want Vazirmatn for Persian pages later, host it locally.
     text: false
     code: false
   icon:
     repo: fontawesome/brands/github
     logo: material/shield-lock
-  favicon: assets/favicon.ico
 
 extra:
-  # The "not audited" warning. Not dismissible — this is a security
-  # statement, not a marketing banner.
   announce:
     text: >-
       <strong>Not audited.</strong>
       ACSIP has not undergone external cryptographic audit.
       See <a href="spec/audit-prep/">audit-prep</a> and
       <a href="adr/0008-no-audit-compensating-controls/">ADR-0008</a>.
-
-  # Version selector (mike)
   version:
     provider: mike
     default: latest
-
-  # Social / source links. These are plain <a> tags — no tracking.
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/NoH/acsip
+      link: https://github.com/ordet-fa/acsip
       name: NoH ACSIP on GitHub
-
-  # Machine-readable pointer to the spec (useful for other implementers)
   spec_version: "1.0.0"
 
 nav:
@@ -119,9 +88,87 @@ nav:
 
   - Architecture Decisions:
       - adr/index.md
+      - ADR 0001: adr/0001-hybrid-monorepo.md
+      - ADR 0002: adr/0002-bin-envelope-format.md
+      - ADR 0003: adr/0003-crypto-construction.md
+      - ADR 0004: adr/0004-stateless-backend.md
+      - ADR 0005: adr/0005-header-stripping.md
+      - ADR 0006: adr/0006-airgap-workflow.md
+      - ADR 0007: adr/0007-licensing.md
+      - ADR 0008: adr/0008-no-audit-compensating-controls.md
+      - ADR 0009: adr/0009-strict-contribution-policy.md
+      - ADR 0010: adr/0010-client-key-material.md
+      - ADR 0011: adr/0011-docs-model.md
+      - ADR 0012: adr/0012-threat-model-baseline.md
+      - ADR 0013: adr/0013-two-way-comms-deferred.md
+      - ADR 0014: adr/0014-storage-backend.md
+      - ADR 0015: adr/0015-rtl-low-literacy-ux.md
+      - ADR 0016: adr/0016-key-rotation.md
+      - ADR 0017: adr/0017-csp-sri.md
+      - ADR 0018: adr/0018-reproducible-builds.md
+      - Template: adr/template.md
 
   - Tickets:
       - tickets/index.md
+      - Phase 1:
+          - T1.1: tickets/phase-1/T1.1-scaffold-monorepo.md
+          - T1.2: tickets/phase-1/T1.2-bin-envelope-spec-kats.md
+          - T1.3: tickets/phase-1/T1.3-threat-model.md
+          - T1.4: tickets/phase-1/T1.4-ci-skeleton.md
+          - T1.5: tickets/phase-1/T1.5-community-files-pgp-gitleaks.md
+          - T1.6: tickets/phase-1/T1.6-mkdocs-skeleton.md
+          - T1.7: tickets/phase-1/T1.7-airgap-workstation.md
+          - T1.8: tickets/phase-1/T1.8-adr-batch-1.md
+          - T1.9: tickets/phase-1/T1.9-shared-types.md
+          - T1.10: tickets/phase-1/T1.10-noh-workshop.md
+      - Phase 2:
+          - T2.1: tickets/phase-2/T2.1-package-scaffold.md
+          - T2.2: tickets/phase-2/T2.2-zero-knowledge-upload-hook.md
+          - T2.3: tickets/phase-2/T2.3-metadata-scrubber.md
+          - T2.4: tickets/phase-2/T2.4-panic-button-session-purge.md
+          - T2.5: tickets/phase-2/T2.5-kat-tests.md
+          - T2.6: tickets/phase-2/T2.6-playwright-e2e.md
+          - T2.7: tickets/phase-2/T2.7-accessibility-low-literacy-review.md
+          - T2.8: tickets/phase-2/T2.8-rtl-localization-baseline.md
+      - Phase 3:
+          - T3.1: tickets/phase-3/T3.1-fastapi-skeleton.md
+          - T3.2: tickets/phase-3/T3.2-header-stripping.md
+          - T3.3: tickets/phase-3/T3.3-memory-only-upload.md
+          - T3.4: tickets/phase-3/T3.4-cold-storage-write.md
+          - T3.5: tickets/phase-3/T3.5-rate-limiting.md
+          - T3.6: tickets/phase-3/T3.6-sentry-integration.md
+          - T3.7: tickets/phase-3/T3.7-security-test-suite.md
+          - T3.8: tickets/phase-3/T3.8-rootless-docker.md
+      - Phase 4:
+          - T4.1: tickets/phase-4/T4.1-cargo-workspace.md
+          - T4.2: tickets/phase-4/T4.2-bin-parser-fuzz.md
+          - T4.3: tickets/phase-4/T4.3-yubikey-decryption.md
+          - T4.4: tickets/phase-4/T4.4-tui-redaction.md
+          - T4.5: tickets/phase-4/T4.5-sanitized-exporter.md
+          - T4.6: tickets/phase-4/T4.6-reproducible-signing.md
+          - T4.7: tickets/phase-4/T4.7-cross-platform-matrix.md
+      - Phase 5:
+          - T5.1: tickets/phase-5/T5.1-terraform.md
+          - T5.2: tickets/phase-5/T5.2-ansible-hardening.md
+          - T5.3: tickets/phase-5/T5.3-compose-rootless.md
+          - T5.4: tickets/phase-5/T5.4-wireguard-overlay.md
+          - T5.5: tickets/phase-5/T5.5-caddy-csp.md
+          - T5.6: tickets/phase-5/T5.6-example-deployments.md
+          - T5.7: tickets/phase-5/T5.7-policy-tests.md
+      - Phase 6:
+          - T6.1: tickets/phase-6/T6.1-e2e-full-flow.md
+          - T6.2: tickets/phase-6/T6.2-load-test.md
+          - T6.3: tickets/phase-6/T6.3-fuzz-corpus.md
+          - T6.4: tickets/phase-6/T6.4-airgap-drill.md
+          - T6.5: tickets/phase-6/T6.5-operator-runbook.md
+          - T6.6: tickets/phase-6/T6.6-red-team.md
+      - Phase 7:
+          - T7.1: tickets/phase-7/T7.1-sbom-signed-release.md
+          - T7.2: tickets/phase-7/T7.2-public-spec-audit-prep.md
+          - T7.3: tickets/phase-7/T7.3-community-review.md
+          - T7.4: tickets/phase-7/T7.4-migrate-to-noh-org.md
+          - T7.5: tickets/phase-7/T7.5-bug-bounty.md
+          - T7.6: tickets/phase-7/T7.6-noh-training.md
 
   - Modules:
       - modules/index.md
@@ -143,6 +190,7 @@ nav:
       - Incident response: runbooks/incident-response.md
       - Disclosure: runbooks/disclosure.md
       - Red-team checklist: runbooks/red-team-checklist.md
+      - GitHub setup: runbooks/github-setup.md
 
   - Guides:
       - guides/index.md
@@ -195,15 +243,4 @@ markdown_extensions:
       custom_checkbox: true
   - pymdownx.tilde
 
-# Fail the build on any broken internal link, missing nav target, or
-# unreferenced page. This is what `mkdocs build --strict` already
-# enforces; setting it here ensures local `mkdocs serve` warns too.
 strict: true
-
-# Do NOT add:
-#   - extra.analytics (no analytics, ever — ADR-0017)
-#   - extra_css pointing to remote URLs (no CDN — ADR-0017)
-#   - extra_javascript from a third party (no CDN — ADR-0017)
-#   - social cards that fetch remote assets
-#
-# If a future need arises, it requires an ADR.

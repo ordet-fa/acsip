@@ -64,7 +64,7 @@ interoperates with the rest of ACSIP.
 
 ## Licenses
 
-Mixed per [ADR-0007](../adr/0007-licensing-strategy.md):
+Mixed per [ADR-0007](../adr/0007-licensing.md):
 
 - MIT for the client, backend, shared-types, and infrastructure —
   maximises adoption.

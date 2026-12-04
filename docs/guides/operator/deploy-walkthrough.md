@@ -48,7 +48,7 @@ Minimum specs:
 - Non-root SSH access
 
 Detailed Terraform is in
-[`infra/hardened-intake-infra/terraform/`](../../../infra/hardened-intake-infra/).
+[`infra/hardened-intake-infra/terraform/`](../../infra/hardened-intake-infra/).
 
 ### 1.2 Point DNS at the VPS
 
@@ -99,7 +99,7 @@ See [T5.2](../../tickets/phase-5/T5.2-ansible-hardening.md) for the
 ### 3.1 Configure the WireGuard server
 
 Copy `wg0.conf.example` from
-[`infra/hardened-intake-infra/compose/`](../../../infra/hardened-intake-infra/compose/)
+[`infra/hardened-intake-infra/compose/`](../../infra/hardened-intake-infra/compose/)
 to `/etc/wireguard/wg0.conf` on the host.
 
 Generate server keys:
@@ -140,7 +140,7 @@ refused or timeout).
 ### 4.1 Configure the environment
 
 Copy `docker-compose.yml` and `Caddyfile` from
-[`infra/hardened-intake-infra/compose/`](../../../infra/hardened-intake-infra/compose/)
+[`infra/hardened-intake-infra/compose/`](../../infra/hardened-intake-infra/compose/)
 to the host. Create a `.env` file with:
 
 - `APP_ENV=production`

@@ -36,7 +36,7 @@ Choose the path that matches your role.
 You want to embed secure submission into a site, or understand the
 crypto.
 
-- [Client crypto](../packages/react-zero-knowledge-intake/) — React
+- [Client crypto](../../packages/react-zero-knowledge-intake/) — React
   hooks and components
 - [Envelope format](spec/bin-format.md) — the wire format
 - [Cryptographic construction](spec/crypto.md) — X25519 + XChaCha20-Poly1305
@@ -73,7 +73,7 @@ This is as important as what it does.
   equivalent (see the [threat model](spec/threat-model.md)).
 - **It does not provide two-way communication.** No reply channel,
   no status check, no receipt. This is deliberate
-  ([ADR-0013](adr/0013-two-way-deferred.md)).
+  ([ADR-0013](adr/0013-two-way-comms-deferred.md)).
 - **It does not protect against operator coercion.** A coerced
   operator with the YubiKey can decrypt everything. The air-gap and
   chain-of-custody reduce the risk; they do not eliminate it.
@@ -113,7 +113,7 @@ the private disclosure path.
 
 ## License
 
-Mixed per [ADR-0007](adr/0007-licensing-strategy.md):
+Mixed per [ADR-0007](adr/0007-licensing.md):
 
 - MIT for the client, backend, shared-types, and infrastructure.
 - GPL-3.0-or-later for the CLI (operator-side; changes must remain

@@ -10,7 +10,7 @@
 | **License**           | MIT                                                                                                          |
 | **Distribution**      | PyPI (`stateless-intake-fastapi`); GitHub template                                                           |
 | **Primary consumers** | Backend / API engineers deploying an intake server                                                           |
-| **Ticket**            | [T3.1](../../tickets/phase-3/T3.1-fastapi-skeleton.md)–[T3.8](../../tickets/phase-3/T3.8-rootless-docker.md) |
+| **Ticket**            | [T3.1](../tickets/phase-3/T3.1-fastapi-skeleton.md)–[T3.8](../tickets/phase-3/T3.8-rootless-docker.md) |
 
 ## What it provides
 
@@ -61,7 +61,7 @@ duration_ms, error_code`. No PII, no client identifiers.
 
 ## Getting started
 
-See the [module README](../../../apps/stateless-intake-fastapi/README.md).
+See the [module README](../../apps/stateless-intake-fastapi/README.md).
 
 ## Related
 

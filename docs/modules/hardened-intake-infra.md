@@ -10,7 +10,7 @@
 | **License**           | MIT                                                                                                |
 | **Distribution**      | GitHub repository (template)                                                                       |
 | **Primary consumers** | Sysadmins, DevOps teams in civil society                                                           |
-| **Ticket**            | [T5.1](../../tickets/phase-5/T5.1-terraform.md)–[T5.7](../../tickets/phase-5/T5.7-policy-tests.md) |
+| **Ticket**            | [T5.1](../tickets/phase-5/T5.1-terraform.md)–[T5.7](../tickets/phase-5/T5.7-policy-tests.md) |
 
 ## What it provides
 
@@ -55,7 +55,7 @@
 
 ## Getting started
 
-See the [module README](../../../infra/hardened-intake-infra/README.md)
+See the [module README](../../infra/hardened-intake-infra/README.md)
 and [`docs/runbooks/airgap-workstation.md`](../runbooks/airgap-workstation.md).
 
 ## Related
@@ -63,5 +63,5 @@ and [`docs/runbooks/airgap-workstation.md`](../runbooks/airgap-workstation.md).
 - [Spec: ACSIP v1](../spec/acsip-v1.md)
 - [ADR-0004: stateless backend](../adr/0004-stateless-backend.md)
 - [ADR-0005: header stripping](../adr/0005-header-stripping.md)
-- [ADR-0006: air-gap workflow](../adr/0006-air-gap-workflow.md)
+- [ADR-0006: air-gap workflow](../adr/0006-airgap-workflow.md)
 - [ADR-0017: CSP and SRI](../adr/0017-csp-sri.md)

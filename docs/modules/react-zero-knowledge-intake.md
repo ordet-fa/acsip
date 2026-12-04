@@ -11,7 +11,7 @@
 | **License**           | MIT                                                                                                                    |
 | **Distribution**      | npm (`react-zero-knowledge-intake`)                                                                                    |
 | **Primary consumers** | Web developers embedding secure submission into existing sites                                                         |
-| **Ticket**            | [T2.1](../../tickets/phase-2/T2.1-package-scaffold.md)–[T2.8](../../tickets/phase-2/T2.8-rtl-localization-baseline.md) |
+| **Ticket**            | [T2.1](../tickets/phase-2/T2.1-package-scaffold.md)–[T2.8](../tickets/phase-2/T2.8-rtl-localization-baseline.md) |
 
 ## What it provides
 
@@ -62,13 +62,13 @@ does **not** fall back to an unverified key.
 
 ## Getting started
 
-See the [package README](../../../packages/react-zero-knowledge-intake/README.md).
+See the [package README](../../packages/react-zero-knowledge-intake/README.md).
 
 ## Related
 
 - [Spec: ACSIP v1](../spec/acsip-v1.md)
 - [Spec: `.bin` format](../spec/bin-format.md)
 - [Spec: crypto construction](../spec/crypto.md)
-- [ADR-0003: hybrid crypto](../adr/0003-hybrid-crypto-construction.md)
+- [ADR-0003: hybrid crypto](../adr/0003-crypto-construction.md)
 - [ADR-0010: client key handling](../adr/0010-client-key-material.md)
 - [ADR-0015: RTL and low-literacy UX](../adr/0015-rtl-low-literacy-ux.md)

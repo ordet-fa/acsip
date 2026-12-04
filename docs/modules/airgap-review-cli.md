@@ -8,10 +8,10 @@
 |                       |                                                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Language**          | Rust (1.83 MSRV)                                                                                                  |
-| **License**           | GPL-3.0-or-later ([ADR-0007](../adr/0007-licensing-strategy.md))                                                  |
+| **License**           | GPL-3.0-or-later ([ADR-0007](../adr/0007-licensing.md))                                                  |
 | **Distribution**      | Signed standalone binary (Linux, macOS); GitHub releases                                                          |
 | **Primary consumers** | NGO operators, human-rights investigators                                                                         |
-| **Ticket**            | [T4.1](../../tickets/phase-4/T4.1-cargo-workspace.md)–[T4.7](../../tickets/phase-4/T4.7-cross-platform-matrix.md) |
+| **Ticket**            | [T4.1](../tickets/phase-4/T4.1-cargo-workspace.md)–[T4.7](../tickets/phase-4/T4.7-cross-platform-matrix.md) |
 
 ## What it provides
 
@@ -20,7 +20,7 @@ The operator half of the ACSIP pipeline:
 1. **`airgap pull`** — retrieve new envelopes via the WireGuard-only
    internal endpoint.
 2. **`airgap review`** — TUI for decrypting and redacting, per
-   [ADR-0006](../adr/0006-air-gap-workflow.md).
+   [ADR-0006](../adr/0006-airgap-workflow.md).
 3. **`airgap export`** — write a sanitized package (`.md` + `.json`
    - `.sha256`) that never contains raw plaintext.
 4. **`airgap destroy`** — overwrite and destroy processed ciphertext
@@ -70,7 +70,7 @@ Three crates:
 
 ## Getting started
 
-See the [module README](../../../apps/airgap-review-cli/README.md) and
+See the [module README](../../apps/airgap-review-cli/README.md) and
 [`docs/runbooks/operator-workflow.md`](../runbooks/operator-workflow.md).
 
 ## Related
@@ -78,6 +78,6 @@ See the [module README](../../../apps/airgap-review-cli/README.md) and
 - [Spec: ACSIP v1](../spec/acsip-v1.md)
 - [Spec: `.bin` format](../spec/bin-format.md)
 - [Spec: crypto construction](../spec/crypto.md)
-- [ADR-0006: air-gap workflow](../adr/0006-air-gap-workflow.md)
+- [ADR-0006: air-gap workflow](../adr/0006-airgap-workflow.md)
 - [ADR-0016: key rotation](../adr/0016-key-rotation.md)
-- [ADR-0018: reproducible builds](../adr/0018-reproducible-builds-cli.md)
+- [ADR-0018: reproducible builds](../adr/0018-reproducible-builds.md)
