@@ -1,0 +1,208 @@
+# MkDocs Material configuration for the NoH ACSIP docs site.
+#
+# Build:  make docs-build   (runs mkdocs build --strict)
+# Serve:  make docs-serve   (runs mkdocs serve on http://127.0.0.1:8000)
+#
+# Versioning: mike (the "version" provider below). Each release tags
+# a new version; the site shows a version selector.
+#
+# This site is English-only at launch. Persian/Dari pages will set
+# `dir="rtl"` via a plugin added at T1.6 when those pages land. The
+# submitter-facing UI (which IS RTL) is part of the client package,
+# not this docs site.
+
+site_name: NoH ACSIP
+site_description: >-
+  Anonymous Citizen & Stateless Ingestion Protocol — a zero-knowledge
+  submission pipeline for vulnerable populations.
+site_url: https://noh.github.io/acsip/
+site_author: NoH
+repo_url: https://github.com/NoH/acsip
+repo_name: NoH/acsip
+edit_uri: edit/main/docs/
+
+docs_dir: .
+
+copyright: >-
+  NoH ACSIP is licensed under mixed licenses — see
+  <a href="https://github.com/NoH/acsip/blob/main/LICENSE-NOTICE.md">LICENSE-NOTICE.md</a>.
+
+theme:
+  name: material
+  language: en
+  features:
+    # Navigation
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    # Content
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    # Search
+    - search.highlight
+    - search.suggest
+    - search.share
+    # Note: NO analytics, NO tracking, NO third-party scripts.
+    # Per ADR-0017, this site must not load remote code.
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    # Fonts are served from Google Fonts CDN by Material's default.
+    # That is a third-party request, which ADR-0017 forbids.
+    # We disable Material's font loading and rely on system fonts.
+    # If you want Vazirmatn for Persian pages later, host it locally.
+    text: false
+    code: false
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/shield-lock
+  favicon: assets/favicon.ico
+
+extra:
+  # The "not audited" warning. Not dismissible — this is a security
+  # statement, not a marketing banner.
+  announce:
+    text: >-
+      <strong>Not audited.</strong>
+      ACSIP has not undergone external cryptographic audit.
+      See <a href="spec/audit-prep/">audit-prep</a> and
+      <a href="adr/0008-no-audit-compensating-controls/">ADR-0008</a>.
+
+  # Version selector (mike)
+  version:
+    provider: mike
+    default: latest
+
+  # Social / source links. These are plain <a> tags — no tracking.
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/NoH/acsip
+      name: NoH ACSIP on GitHub
+
+  # Machine-readable pointer to the spec (useful for other implementers)
+  spec_version: "1.0.0"
+
+nav:
+  - Home: index.md
+
+  - Specification:
+      - spec/index.md
+      - ACSIP v1.0: spec/acsip-v1.md
+      - Envelope format: spec/bin-format.md
+      - Cryptography: spec/crypto.md
+      - Threat model:
+          - spec/threat-model.md
+          - Iran: spec/threat-model/iran.md
+          - Afghanistan: spec/threat-model/afghanistan.md
+      - Problem / solution: spec/problem-solution.md
+      - Audit preparation: spec/audit-prep.md
+      - Bug bounty plan: spec/bounty-plan.md
+
+  - Architecture Decisions:
+      - adr/index.md
+
+  - Tickets:
+      - tickets/index.md
+
+  - Modules:
+      - modules/index.md
+      - Client: modules/react-zero-knowledge-intake.md
+      - Backend: modules/stateless-intake-fastapi.md
+      - CLI: modules/airgap-review-cli.md
+      - Infrastructure: modules/hardened-intake-infra.md
+
+  - Runbooks:
+      - runbooks/index.md
+      - Air-gap workstation: runbooks/airgap-workstation.md
+      - Operator workflow: runbooks/operator-workflow.md
+      - Chain of custody: runbooks/chain-of-custody.md
+      - Key ceremony: runbooks/key-ceremony.md
+      - Operator onboarding: runbooks/operator-onboarding.md
+      - Troubleshooting: runbooks/troubleshooting.md
+      - Quick reference: runbooks/quick-reference.md
+      - Verify a release: runbooks/verify-release.md
+      - Incident response: runbooks/incident-response.md
+      - Disclosure: runbooks/disclosure.md
+      - Red-team checklist: runbooks/red-team-checklist.md
+
+  - Guides:
+      - guides/index.md
+      - For operators:
+          - guides/operator/index.md
+          - Training curriculum: guides/operator/training-curriculum.md
+          - Deployment walkthrough: guides/operator/deploy-walkthrough.md
+      - For the community:
+          - guides/community/index.md
+          - Submitter guide: guides/community/submitter-guide.md
+          - Staying safe online: guides/community/staying-safe-online.md
+          - Translation: guides/community/translation.md
+          - Accessibility report: guides/community/a11y-report.md
+
+plugins:
+  - search:
+      lang:
+        - en
+      separator: '[\s\-\.]+'
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path:
+        - .
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Fail the build on any broken internal link, missing nav target, or
+# unreferenced page. This is what `mkdocs build --strict` already
+# enforces; setting it here ensures local `mkdocs serve` warns too.
+strict: true
+
+# Do NOT add:
+#   - extra.analytics (no analytics, ever — ADR-0017)
+#   - extra_css pointing to remote URLs (no CDN — ADR-0017)
+#   - extra_javascript from a third party (no CDN — ADR-0017)
+#   - social cards that fetch remote assets
+#
+# If a future need arises, it requires an ADR.
