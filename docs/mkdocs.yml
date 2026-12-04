@@ -2,7 +2,7 @@ site_name: NoH ACSIP
 site_description: >-
   Anonymous Citizen & Stateless Ingestion Protocol — a zero-knowledge
   submission pipeline for vulnerable populations.
-site_url: https://noh.github.io/acsip/
+site_url: https://ordet-fa.github.io/acsip/
 site_author: NoH
 repo_url: https://github.com/ordet-fa/acsip
 repo_name: ordet-fa/acsip
