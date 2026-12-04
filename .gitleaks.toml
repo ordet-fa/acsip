@@ -1,0 +1,73 @@
+title = "NoH ACSIP gitleaks configuration"
+
+# Inherit standard secret detection rules (AWS keys, generic API keys, etc.)
+[extend]
+useDefault = true
+
+# ---------------------------------------------------------------------------
+# PII detection rules — defense in depth against committing real submitter
+# data. These are best-effort, not exhaustive. See CONTRIBUTING.md rule 4.
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "persian-mobile-phone"
+description = "Persian/Afghan mobile phone number"
+regex = '''(?:\+?98|0098|0)?(?:9[0-9]{9})'''
+keywords = ["+98", "0098", "0912", "0913", "0914", "0915", "0916", "0917", "0918", "0919", "0930", "0933", "0935", "0936", "0937", "0938", "0939", "0901", "0902", "0903", "0905", "0941", "0700", "0707", "0708", "0709", "0786", "0787"]
+
+[[rules]]
+id = "iranian-national-id"
+description = "Iranian national ID (10 digits)"
+regex = '''\b[0-9]{10}\b'''
+# This is noisy (matches any 10-digit number). Entropy is too low to help.
+# We rely on the path allowlists below to reduce false positives.
+
+[[rules]]
+id = "gps-coordinate"
+description = "GPS coordinate pair (decimal degrees)"
+regex = '''-?[0-9]{1,2}\.[0-9]{4,}\s*,\s*-?[0-9]{1,3}\.[0-9]{4,}'''
+
+[[rules]]
+id = "persian-name-marker"
+description = "Synthetic Persian name marker (indicates test fixture)"
+regex = '''نام\s*ساختگی|نام\s*تست'''
+
+# ---------------------------------------------------------------------------
+# Allowlists — synthetic test patterns and known-safe files
+# ---------------------------------------------------------------------------
+
+[[rules.allowlists]]
+description = "Synthetic phone numbers used in test fixtures"
+regexes = [
+  '''09120000000''',
+  '''09350000000''',
+  '''09000000000''',
+]
+
+[[rules.allowlists]]
+description = "Test and fixture paths — synthetic data expected here"
+paths = [
+  '''(^|/)(test|tests|fixtures|test-vectors)/''',
+  '''(^|/)docs/spec/test-vectors/''',
+]
+
+[[rules.allowlists]]
+description = "Documentation may quote example patterns"
+paths = [
+  '''\.md$''',
+  '''\.mdx$''',
+  '''\.txt$''',
+]
+
+[[rules.allowlists]]
+description = "The gitleaks config itself contains regex examples"
+paths = [
+  '''(^|/)\.gitleaks\.toml$''',
+]
+
+# ---------------------------------------------------------------------------
+# Known false-positive stubs
+# ---------------------------------------------------------------------------
+
+# Add specific file + line fingerprints here if a false positive is
+# unavoidable and the file cannot be moved to test/fixtures/.

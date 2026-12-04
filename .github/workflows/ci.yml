@@ -172,14 +172,24 @@ jobs:
       - name: Check all upstream jobs
         run: |
           fail=0
-          for job in preflight typescript python rust; do
-            result='${{ needs[format('"'"'{0}'"'"', job)].result }}'
-            printf '%-12s %s\n' "$job" "$result"
-            if [[ "$result" != "success" ]]; then
-              fail=1
-            fi
-          done
-          if [[ $fail -ne 0 ]]; then
+          if [ "${{ needs.preflight.result }}" != "success" ]; then
+            echo "❌ preflight failed"
+            fail=1
+          fi
+          if [ "${{ needs.typescript.result }}" != "success" ]; then
+            echo "❌ typescript failed"
+            fail=1
+          fi
+          if [ "${{ needs.python.result }}" != "success" ]; then
+            echo "❌ python failed"
+            fail=1
+          fi
+          if [ "${{ needs.rust.result }}" != "success" ]; then
+            echo "❌ rust failed"
+            fail=1
+          fi
+
+          if [ "$fail" -ne 0 ]; then
             echo "::error::CI gate failed — see individual jobs above"
             exit 1
           fi

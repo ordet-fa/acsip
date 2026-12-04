@@ -22,6 +22,7 @@ repo_name: NoH/acsip
 edit_uri: edit/main/docs/
 
 docs_dir: .
+site_dir: ../site
 
 copyright: >-
   NoH ACSIP is licensed under mixed licenses — see
