@@ -97,8 +97,7 @@ choice is specific to NoH's target population.
 
 ## Project status
 
-- **Repository:** private during MVP; migrating to the NoH organization
-  at 1.0.
+- **Repository:** public; migrating to the NoH organization at 1.0.
 - **Version:** pre-1.0. Protocol spec v1.0.0 is frozen; implementation
   is in progress.
 - **Not audited:** see the warning above.

@@ -2,18 +2,37 @@
 
 > **Purpose:** Session-to-session state for NoH ACSIP.
 > **Rule:** Updated at every checkpoint. Committed after every update.
-> **Last updated:** 2026-12-02
-> **Session:** 00
+> **Last updated:** 2026-12-05
+> **Session:** 02
 
 ## 1. Project State
 
-Pre-T1.1. Repository scaffolded conceptually — tree, root files,
-ADRs 0001/0002/0008/0009, Phase 1 tickets, and this handoff exist as
-drafts pending commit.
+**Pre-T1.1.** The scaffold is complete on disk and committed. GitHub
+repo is public at `<personal>/acsip` (NoH org transfer at 1.0 per
+T7.4). CI is wired and gated on T1.1. Scaffold verified by
+`scripts/verify-scaffold.sh`.
 
-No code. No CI. No crypto.
+**What exists:**
 
-Decisions locked:
+- 18 ADRs, 52 tickets across phases 1–7, 9 spec docs, 11 runbooks,
+  5 module READMEs, 5 module docs pages, 9 guides, 4 workflows,
+  4 issue templates, 16 root config files, 12 scripts.
+- Git hooks installed (`core.hooksPath = scripts/git-hooks`): DCO
+  sign-off + commit message validator.
+- Context reload tooling (`prompt.md` + `scripts/context.sh`).
+- GitHub setup automation (`scripts/github-setup.sh` + runbook).
+- Scaffold verifier (`scripts/verify-scaffold.sh`).
+
+**What does NOT yet exist:**
+
+- `pnpm-lock.yaml`, `apps/stateless-intake-fastapi/uv.lock`,
+  `Cargo.lock` — T1.1 produces these.
+- `packages/react-zero-knowledge-intake/src/index.ts` — T1.1.
+- `packages/shared-types/src/index.ts` — T1.1.
+- `apps/stateless-intake-fastapi/app/main.py` — T1.1.
+- `apps/airgap-review-cli/crates/*/src/*.rs` — T1.1.
+
+**Decisions locked:**
 
 - Hybrid monorepo, three toolchains, `Makefile` orchestrator (ADR-0001)
 - `.bin` envelope v1 (ADR-0002)
@@ -22,133 +41,164 @@ Decisions locked:
 - Rust for `airgap-review-cli`
 - GitHub Actions only
 - Org: NoH
-- Private repo during development, migrate to NoH org at 1.0
+- **Repo is public from bootstrap** (changed from "private during MVP" — see §4)
+- **Repo currently on personal GitHub account** (NoH org transfer at T7.4)
+- **Full scope, no cuts** (user confirmed; see §5)
+- **No timeline pressure** (user confirmed; see §5)
 
 Blockers: none.
 
-Next: **commit the scaffold, then T1.1**.
+Next: **T1.1 — scaffold hybrid monorepo.**
 
 ## 2. Current Session
 
-**Working on:** Pre-Phase-1 scaffolding decisions
-**Status:** complete (drafts produced; awaiting user commit)
+**Working on:** HANDOFF correction + public-repo decision
+**Status:** complete
 
-**What was decided:**
+**What was done this session:**
 
-- All architecture decisions above.
-- No audit budget — ADR-0008 is the contract for compensating controls.
-- Documentation model: specs / ADRs / tickets / runbooks / handoffs.
-- The timeline needs rebaselining: today is 2026-12-02; original plan
-  put Sep-Dec 2026 as the build window. See §5.
+- Recognised the previous HANDOFF was session 00 (pre-scaffold) and
+  did not reflect Batches 1–9 or the bootstrap.
+- Rewrote HANDOFF for current state.
+- Updated `README.md` and `docs/index.md` to reflect public repo.
+- Added rule to `prompt.md`: the repository is public.
+- Updated `CHANGELOG.md` `[0.0.0]` to include Batches 7–9 and the
+  context/GitHub/verifier tooling.
 
-**Files produced this session:**
+**Files touched this session:**
 
-- Repo tree (HANDOFF §9)
-- Root files: README, LICENSE-NOTICE, CONTRIBUTING, SECURITY,
-  GOVERNANCE, CODE_OF_CONDUCT, CODEOWNERS, PR template
-- ADRs 0001, 0002, 0008, 0009 (index lists 18 total planned)
-- Tickets T1.1–T1.10 fully specified; Phases 2–7 outlined
-- This HANDOFF.md
+- `HANDOFF.md` (this file)
+- `README.md`
+- `docs/index.md`
+- `prompt.md`
+- `CHANGELOG.md`
 
-**Uncommitted / incomplete work:** All of the above. Awaiting first commit.
+**Uncommitted:** All of the above. Commit as `chore: correct HANDOFF for post-bootstrap state`.
 
 ## 3. Completed Tickets
 
-| Ticket | Title                | Commit           | Notes        |
-| ------ | -------------------- | ---------------- | ------------ |
-| —      | Pre-Phase-1 planning | (pending commit) | This session |
+| Ticket | Title                             | Commit     | Notes                                                                             |
+| ------ | --------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| —      | Pre-Phase-1 planning              | session 00 | Original HANDOFF                                                                  |
+| —      | Bootstrap (Batches 1–9 + tooling) | session 01 | All files on disk and committed; GitHub repo created; CI wired; scaffold verified |
+
+No T-series tickets are complete yet. T1.1 is next.
 
 ## 4. Deviations from Spec
 
-| Date       | Spec                  | Deviation                                                             | Rationale                                                            |
-| ---------- | --------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 2026-12-02 | Original NoH timeline | Development window is now Dec 2026 – Q1 2027, not Sep–Dec 2026        | Today is 2026-12-02. Original Sep–Dec window has closed. See §5.     |
-| 2026-12-02 | ACSIP v1.0 doc        | Two-way comms deferred post-MVP                                       | Confirmed scope decision, recorded here; ADR-0013 to formalize.      |
-| 2026-12-02 | Original scope        | Added scaffold, ADRs, docs site, strict CI as explicit Phase 1 (~30h) | Not in original 174h development estimate. Overhead is real. See §5. |
+| Date       | Spec                    | Deviation                                                      | Rationale                                                                                                                                                                          |
+| ---------- | ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-02 | Original NoH timeline   | Development window is now Dec 2026 – Q1 2027                   | Original Sep–Dec window closed before work started                                                                                                                                 |
+| 2026-12-02 | ACSIP v1.0 doc          | Two-way comms deferred post-MVP                                | ADR-0013 formalises                                                                                                                                                                |
+| 2026-12-02 | Original scope          | Added scaffold, ADRs, docs site, strict CI as explicit Phase 1 | Overhead not in original 174h estimate                                                                                                                                             |
+| 2026-12-05 | §1 prior state          | **Repo is public, not private during MVP**                     | User decision; repo is designed to be safe to publish (no real data, strict contribution policy, no operator identities). Public also unlocks free-tier Pages + unlimited Actions. |
+| 2026-12-05 | §1 prior state          | **Repo on personal GitHub account, not NoH org**               | NoH org does not exist yet. Migration scheduled at T7.4.                                                                                                                           |
+| 2026-12-05 | §5 prior open questions | **Timeline rebaselining: closed**                              | User: "time is okay, don't worry." No rebaseline.                                                                                                                                  |
+| 2026-12-05 | §5 prior open questions | **MVP scope compression: closed**                              | User: "don't cut anything." Full ~224h scope proceeds.                                                                                                                             |
+| 2026-12-05 | §5 prior open questions | **`spec/` location: closed**                                   | `docs/spec/` only. No top-level symlink. All references resolve.                                                                                                                   |
 
 ## 5. Open Questions / Decisions Pending
 
-- [ ] **Timeline rebaselining.** Original: Sep–Dec 2026 (174h dev) +
-      Dec training (20h) + Jan–Sep 2027 maintenance. Today: 2026-12-02.
-      Recommend: Dec 2026 – Feb 2027 dev (compressed MVP), Mar 2027
-      training, Apr 2027+ maintenance. Needs NoH sign-off.
-- [ ] **MVP scope compression.** Full Phase 1–7 is ~224h. 174h was
-      budgeted. Recommend trimming Phase 2–5 to MVP-only: text + voice
-      only (drop photo/video for MVP), English + Persian UI only, single
-      air-gap station, basic compose (not full IaC). Needs NoH sign-off.
-- [ ] **`spec/` location** — top-level symlink vs only `docs/spec/`.
-      Recommendation: only `docs/spec/`, update tooling.
+Resolved since session 00:
+
+- ~~Timeline rebaselining~~ — no rebaseline, full scope.
+- ~~MVP scope compression~~ — no cuts.
+- ~~`spec/` location~~ — `docs/spec/` only.
+
+Still open:
+
 - [ ] **PGP key custody.** Who holds the `security@noh` private key?
       Recommend: one NoH operator + one maintainer, both air-gapped.
-      Needs decision at T1.5.
+      Decide at T1.5.
 - [ ] **Staging environment.** None exists. Needed for Playwright E2E
-      (T2.6) and air-gap drill (T6.4). Options: (a) co-tenant a staging
-      host outside Iran/Afghanistan, (b) run E2E only locally, (c) delay
-      E2E until after MVP. Recommend (a) at T2.6.
+      (T2.6) and air-gap drill (T6.4). Recommend a co-tenant host
+      outside Iran/Afghanistan at T2.6.
 - [ ] **Operator hardware procurement.** T1.7 needs procurement lead
-      time. Confirm acquisition channel and delivery address security.
+      time. Confirm acquisition channel and delivery-address security.
 - [ ] **Persian/Dari/Arabic translation review.** T2.8 baseline is
-      placeholder copy. Need native-speaker review of safety-critical
+      placeholder copy. Native-speaker review needed for safety-critical
       text (panic button, submission confirmation). Identify reviewer.
 
 ## 6. Next Action
 
-**Commit the scaffold, then start T1.1.**
+**T1.1 — scaffold hybrid monorepo.**
 
-Rationale: the tree, root files, and Phase 1 tickets exist only in the
-planning session. Nothing is real until committed.
+Rationale: T1.1 produces the three lockfiles and the three source
+stubs. Until it lands, `Preflight` fails, CI cannot gate, and no
+ticket can be tested. T1.1 is the first real work.
 
-**Steps:**
+**Before starting T1.1:**
 
-1. Create private GitHub repo `noh-acsip` under personal account.
-2. `git init`, copy the tree from HANDOFF §9, add all root files.
-3. Add ADRs 0001/0002/0008/0009.
-4. Add Phase 1 tickets to `docs/tickets/phase-1/`.
-5. Commit with DCO sign-off and GPG signature.
-6. Immediately begin T1.1 (the tree is a plan, not working code).
+- Run `bash scripts/context.sh` and paste the output (or confirm this
+  HANDOFF is the latest).
+- Confirm `bash scripts/verify-scaffold.sh` still shows 0 failures.
+- Confirm `gh auth status` shows authenticated with the `workflow`
+  scope.
 
-**Decisions needed before starting:**
+**T1.1 scope** (from `docs/tickets/phase-1/T1.1-scaffold-monorepo.md`):
 
-- Confirm `spec/` location (top-level symlink vs `docs/spec/` only).
-- Confirm PGP key custody plan for `SECURITY.md`.
+- Three lockfiles: `pnpm-lock.yaml`, `uv.lock`, `Cargo.lock`.
+- Source stubs: `packages/*/src/index.ts`,
+  `apps/stateless-intake-fastapi/app/main.py`,
+  `apps/airgap-review-cli/crates/*/src/*.rs`.
+- Per-package `package.json`, `pyproject.toml`, `Cargo.toml`,
+  `tsconfig.json`.
+- All three toolchains pass `make install && make check`.
 
-**After T1.1:** T1.2 (`.bin` spec + KATs) — the protocol contract must
-exist before any other code.
+**Ask for files before proposing:** T1.1 depends on `package.json`,
+`pnpm-workspace.yaml`, `Cargo.toml`, `rust-toolchain.toml`,
+`tsconfig.base.json`, `Makefile`, `turbo.json`, `.nvmrc`,
+`.python-version`, and `docs/tickets/phase-1/T1.1-scaffold-monorepo.md`.
+Request these via one `cat` batch.
+
+**After T1.1:** T1.2 (`.bin` spec + KATs).
 
 ## 7. Environment / Non-Obvious Notes
 
-- Node 22.x, pnpm 10.x
-- Python 3.12 (pinned in `apps/stateless-intake-fastapi/.python-version`)
-- Rust stable 1.83+ (pinned in `rust-toolchain.toml`)
+- Node 22.23.3, pnpm 10.33.0, Python 3.12, Rust 1.83.0, libsodium 1.22.
+- **`gh` CLI installed and authenticated.** Scopes include `repo`,
+  `read:org`, `workflow`. If `workflow` is missing, `.github/workflows/`
+  pushes fail: `gh auth refresh -h github.com -s workflow`.
+- **Repo at `<personal>/acsip`, public.** Migration to `NoH/acsip`
+  at T7.4.
+- **`core.hooksPath = scripts/git-hooks`.** Do not use `.git/hooks/`.
+  Verify with `git config core.hooksPath`.
+- **First CI run is expected to fail at `Preflight`** until T1.1
+  produces the lockfiles. This is the correct gate, not a bug.
+- **Branch protection on `main` requires** `Preflight` and `CI Gate`
+  checks, signed commits, linear history, and one review. On a public
+  free-tier repo all of this applies.
+- **Pages source is GitHub Actions** (Settings → Pages). The docs
+  workflow builds on PR and deploys on `main`.
+- **Context reload:** `prompt.md` + `bash scripts/context.sh`. If the
+  assistant drifts, paste `prompt.md` and re-run `context.sh`.
+- **Scaffold check:** `bash scripts/verify-scaffold.sh --quiet`. Zero
+  failures expected before any ticket begins.
 - **Turborepo caches TS only.** Python and Rust re-run every CI run.
-  Monitor free-tier minutes.
-- **`make` is the orchestrator, not `turbo`.** New contributors should
-  never need to know `turbo` exists.
-- **Mixed licensing.** Do not add a root `LICENSE` file. Each module
-  carries its own. `LICENSE-NOTICE.md` explains.
-- **`cargo tree` must not show any MIT module.** If `airgap-core`
-  ever depends on a JS or Python package, stop — it is a licensing bug.
-- **GPG signing required.** Set up `git config user.signingkey` before
-  the first commit; CI rejects unsigned commits on `main`.
-- **DCO hook.** `.git/hooks/prepare-commit-msg` template appends the
-  `Signed-off-by` line. Committed to `scripts/git-hooks/` and installed
-  by `make install`.
-- **gitleaks custom rules** in `.gitleaks.toml` catch Persian/Arabic
-  phone numbers and GPS coordinates. Do not disable without an ADR.
-- **No real data.** Ever. Fixtures are synthetic. If a real incident
-  is needed for a test, generate a synthetic analogue.
-- **`security@noh` PGP key is generated offline.** Never on a networked
-  machine. The public key is committed; the private key lives with the
-  two designated holders.
+- **`make` is the orchestrator, not `turbo`.**
+- **Mixed licensing.** No root `LICENSE`. Each module carries its own.
+- **GPG signing required on `main`.** Set `user.signingkey` before the
+  first signed commit.
+- **gitleaks custom rules** catch Persian/Arabic phone numbers and GPS.
+  Do not disable without an ADR.
+- **No real data.** Fixtures synthetic. For a test phone use `09120000000`.
+- **Repo is public.** Do not commit operational details, real bot
+  tokens, real domains, real operator identities, or real submissions.
+  ADR-0009 strict contribution policy applies.
 
 ## 8. Session Log
 
-| Date       | Session | Focus                | Outcome                                                                        | Threat-model impact  | Next                       |
-| ---------- | ------- | -------------------- | ------------------------------------------------------------------------------ | -------------------- | -------------------------- |
-| 2026-12-02 | 00      | Pre-Phase-1 planning | Repo tree, root files, ADRs 0001/0002/0008/0009, Phase 1 tickets, this handoff | None — planning only | Commit scaffold, then T1.1 |
+| Date                    | Session | Focus                                     | Outcome                                                                                                                 | Threat-model impact     | Next            |
+| ----------------------- | ------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------- |
+| 2026-12-02              | 00      | Pre-Phase-1 planning                      | Initial HANDOFF, ADRs 0001/0002/0008/0009, Phase 1 ticket list                                                          | None — planning only    | Commit scaffold |
+| 2026-12-02 → 2026-12-05 | 01      | Batch delivery + bootstrap                | Batches 1–9 + prompt.md + context/GitHub/verifier scripts committed; public repo on GitHub; CI wired; scaffold verified | None — scaffolding only | T1.1            |
+| 2026-12-05              | 02      | HANDOFF correction + public-repo decision | HANDOFF rewritten for post-bootstrap state; README/docs/index/prompt/CHANGELOG updated for public repo                  | None — docs only        | T1.1            |
 
 ## 9. Files of Interest
 
+- Context reload: `prompt.md`, `scripts/context.sh`
+- Scaffold verifier: `scripts/verify-scaffold.sh`
+- GitHub setup: `scripts/github-setup.sh`, `docs/runbooks/github-setup.md`
 - Spec: `docs/spec/acsip-v1.md`
 - Envelope: `docs/spec/bin-format.md` + `docs/spec/test-vectors/`
 - Threat model: `docs/spec/threat-model.md`

@@ -6,8 +6,8 @@ A high-usability, zero-knowledge digital submission pipeline for
 vulnerable, stateless, and low-literacy populations facing nation-state
 surveillance.
 
-> **Status:** Pre-MVP. Private repository during development.
-> Migration to the NoH organization at 1.0.
+> **Status:** Pre-MVP. Public repository. Migration to the NoH
+> organization at 1.0.
 
 ## What this is
 
