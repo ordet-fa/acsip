@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Commit-msg hook
+#
+# Validates commit message format per CONTRIBUTING.md:
+#
+#   <ticket-id>: <summary>
+#
+#   <body, wrap at 72>
+#
+#   Signed-off-by: Name <email>
+#
+# Allowed prefixes:
+#   T1.1, T2.3, ...      ticket IDs
+#   chore:               maintenance commits (scaffold, CI, deps)
+#   docs:                documentation-only changes
+#   fix:                 hotfixes with no ticket (must reference a PR)
+#   revert:              git revert default message
+#   Merge ...            git merge default message
+#   Initial commit       bootstrap commit
+#
+# Enforced:
+#   - Summary line length <= 72
+#   - Blank line between summary and body (if body present)
+#   - Signed-off-by trailer present (prepare-commit-msg adds it)
+#
+# Installed by `make install`:
+#   git config core.hooksPath scripts/git-hooks
+#
+# Bypass (emergencies only — record in HANDOFF.md §4 deviations):
+#   git commit --no-verify
+
+set -euo pipefail
+
+MSG_FILE="$1"
+
+# ---------------------------------------------------------------- utils
+die() {
+    printf 'commit-msg: %s\n' "$*" >&2
+    printf '\nSee CONTRIBUTING.md for the commit format.\n' >&2
+    exit 1
+}
+
+first_line() { head -n 1 "$MSG_FILE"; }
+
+# ---------------------------------------------------------- skip cases
+# Empty message (git will reject separately)
+if [ ! -s "$MSG_FILE" ]; then
+    exit 0
+fi
+
+# Skip for automated merges and reverts
+subject=$(first_line)
+case "$subject" in
+    "Merge "*|"Revert "*|"revert: "*)
+        exit 0
+        ;;
+    "fixup! "*|"squash! "*|"amend! "*)
+        # Interactive rebase fixups — do not validate, they will be squashed
+        exit 0
+        ;;
+esac
+
+# ---------------------------------------------------- summary line format
+# Strip any leading whitespace
+subject_trimmed=$(printf '%s' "$subject" | sed -e 's/^[[:space:]]*//')
+
+# Allowed prefix patterns
+allowed=0
+case "$subject_trimmed" in
+    "Initial commit"|"Initial commit."*)
+        allowed=1
+        ;;
+    "chore: "*|"docs: "*|"fix: "*|"feat: "*|"test: "*|"ci: "*|"refactor: "*|"perf: "*|"build: "*)
+        allowed=1
+        ;;
+    T[0-9]*.[0-9]*:*)
+        allowed=1
+        ;;
+    T[0-9]*.[0-9]*[[:space:]]*—*)
+        # Allow "T1.1 — Summary" as well
+        allowed=1
+        ;;
+esac
+
+if [ "$allowed" -ne 1 ]; then
+    die "summary line must start with a ticket ID (T1.1), a conventional prefix (chore:, docs:, fix:, feat:, test:, ci:, refactor:, perf:, build:), or 'Initial commit'. Got: '$subject_trimmed'"
+fi
+
+# ------------------------------------------------ summary length limit
+subject_len=${#subject_trimmed}
+if [ "$subject_len" -gt 72 ]; then
+    die "summary line is $subject_len characters; maximum is 72"
+fi
+
+# -------------------------------------------------- blank line after summary
+# If there is more than one line, line 2 must be blank.
+line2=$(sed -n '2p' "$MSG_FILE")
+if [ -n "$line2" ] && [ "$line2" != "" ]; then
+    # It is OK if line 2 is a trailer (e.g., only signed-off-by, no body)
+    if [[ ! "$line2" =~ ^(Signed-off-by|Co-authored-by|Reviewed-by|Acked-by): ]]; then
+        die "line 2 must be blank (found: '$line2'); separate the summary from the body with a blank line"
+    fi
+fi
+
+# -------------------------------------------------- Signed-off-by present
+if ! grep -qE '^Signed-off-by: .+ <.+@.+>' "$MSG_FILE"; then
+    die "missing Signed-off-by trailer; the prepare-commit-msg hook adds it automatically — if it is missing, check that .git/hooks or core.hooksPath is configured"
+fi
+
+exit 0
