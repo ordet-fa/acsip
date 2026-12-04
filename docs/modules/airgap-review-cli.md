@@ -70,7 +70,7 @@ Three crates:
 
 ## Getting started
 
-See the [module README](../../apps/airgap-review-cli/README.md) and
+See the [module README](https://github.com/ordet-fa/acsip/blob/main/apps/airgap-review-cli/README.md) and
 [`docs/runbooks/operator-workflow.md`](../runbooks/operator-workflow.md).
 
 ## Related

@@ -39,7 +39,7 @@ If you are new to ACSIP, read the spec in this order:
 
 ## Test vectors
 
-Normative KATs live in [`test-vectors/`](test-vectors/). Any
+Normative KATs live in [`test-vectors` directory](test-vectors/). Any
 implementation, in any language, must produce byte-identical output
 for these fixtures. A KAT mismatch is a spec drift, not a bug fix.
 
@@ -56,7 +56,7 @@ must reject `0x02` envelopes.
 A conformant ACSIP deployment:
 
 - Produces envelopes that a conformant CLI can decrypt.
-- Passes the KATs in `test-vectors/`.
+- Passes the KATs in `test-vectors` directory.
 - Meets the security guarantees in [ACSIP v1.0](acsip-v1.md) §8.
 
 See [ACSIP v1.0](acsip-v1.md) §11 for the full conformance criteria.

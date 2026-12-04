@@ -36,7 +36,7 @@ Choose the path that matches your role.
 You want to embed secure submission into a site, or understand the
 crypto.
 
-- [Client crypto](../../packages/react-zero-knowledge-intake/) — React
+- [Client crypto](https://github.com/ordet-fa/acsip/tree/main/packages/react-zero-knowledge-intake) — React
   hooks and components
 - [Envelope format](spec/bin-format.md) — the wire format
 - [Cryptographic construction](spec/crypto.md) — X25519 + XChaCha20-Poly1305

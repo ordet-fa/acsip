@@ -62,7 +62,7 @@ does **not** fall back to an unverified key.
 
 ## Getting started
 
-See the [package README](../../packages/react-zero-knowledge-intake/README.md).
+See the [package README](https://github.com/ordet-fa/acsip/blob/main/packages/react-zero-knowledge-intake/README.md).
 
 ## Related
 

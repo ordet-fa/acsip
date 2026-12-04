@@ -55,7 +55,7 @@
 
 ## Getting started
 
-See the [module README](../../infra/hardened-intake-infra/README.md)
+See the [module README](https://github.com/ordet-fa/acsip/blob/main/infra/hardened-intake-infra/README.md)
 and [`docs/runbooks/airgap-workstation.md`](../runbooks/airgap-workstation.md).
 
 ## Related

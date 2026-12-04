@@ -61,7 +61,7 @@ duration_ms, error_code`. No PII, no client identifiers.
 
 ## Getting started
 
-See the [module README](../../apps/stateless-intake-fastapi/README.md).
+See the [module README](https://github.com/ordet-fa/acsip/blob/main/apps/stateless-intake-fastapi/README.md).
 
 ## Related
 
