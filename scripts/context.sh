@@ -27,8 +27,8 @@ echo "Dirty:      $([ -z "$(git status --porcelain 2>/dev/null)" ] && echo 'no' 
 echo ""
 
 emit HANDOFF.md
-emit docs/tickets/README.md
-emit docs/adr/README.md
+emit docs/tickets/index.md
+emit docs/adr/index.md
 
 echo ""
 echo "================================================================"
