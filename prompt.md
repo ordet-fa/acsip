@@ -121,17 +121,35 @@ a new chat.
 
 ## At end of session
 
-The assistant must update `HANDOFF.md`:
+Before the session ends, you MUST complete the following documentation discipline. A session that does not complete this is considered a failure.
+
+### 1. Archive the current HANDOFF
+
+Copy the _current_ (pre-update) `HANDOFF.md` to `docs/handoffs/archive/session-XX.md` (where XX is the current session number). This preserves the history of what was known before this session started.
+
+### 2. Update the live HANDOFF.md
+
+Update the following sections:
 
 - `Last updated:` date
-- `## 2. Current Session` — what was attempted, what was completed,
-  what is uncommitted
+- `## 1. Project State` — update the "what exists" and "what does not exist" lists
+- `## 2. Current Session` — what was attempted, what was completed, what is uncommitted
 - `## 3. Completed Tickets` — add a row
-- `## 4. Deviations from Spec` — if any
+- `## 4. Deviations from Spec` — if any (this is mandatory if the implementation differed from the ticket)
 - `## 5. Open Questions` — add and close items
 - `## 6. Next Action` — the next ticket and why
-- `## 8. Session Log` — add a row with threat-model impact
+- `## 8. Session Log` — add a row with the date, session number, focus, outcome, threat-model impact, and next ticket
 - `## 9. Files of Interest` — only if changed
 
-Then commit with DCO sign-off. A session that does not update
-`HANDOFF.md` did not happen.
+### 3. Update affected documentation
+
+If the ticket changed any behavior, schema, or architecture, you MUST update the corresponding docs in the same commit:
+
+- **ADR:** If a design decision was made or changed, write a new ADR in `docs/adr/`.
+- **Spec:** If the protocol or `.bin` format changed, update `docs/spec/`.
+- **Runbook:** If the operator workflow changed, update `docs/runbooks/`.
+- **Docs Site:** If a new file was created, you MUST add it to the `nav:` block in `docs/mkdocs.yml` (otherwise the build will fail in strict mode).
+
+### 4. Commit
+
+Commit the code AND the documentation together with DCO sign-off.
