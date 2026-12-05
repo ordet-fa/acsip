@@ -73,7 +73,7 @@ Mixed per [ADR-0007](../adr/0007-licensing.md):
 - CC-BY-4.0 for documentation.
 
 Full details in
-[LICENSE-NOTICE.md](https://github.com/NoH/acsip/blob/main/LICENSE-NOTICE.md).
+[LICENSE-NOTICE.md](https://github.com/ordet-fa/acsip/blob/main/LICENSE-NOTICE.md).
 
 ## Status
 

@@ -29,7 +29,7 @@ assignees: []
 
   Do NOT include exploit details for issues that could deanonymize
   submitters. If the bug is security-relevant, file it as a security
-  advisory instead: https://github.com/NoH/acsip/security/advisories/new
+  advisory instead: https://github.com/ordet-fa/acsip/security/advisories/new
 -->
 
 - [ ] No threat-model impact (cosmetic, docs, or CI)

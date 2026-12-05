@@ -34,7 +34,7 @@ If this fails, the download is corrupt. Re-download.
 ```bash
 cosign verify-blob \
     --signature airgap-cli-linux-x86_64.sig \
-    --key https://github.com/NoH/acsip/raw/main/trust/cosign.pub \
+    --key https://github.com/ordet-fa/acsip/raw/main/trust/cosign.pub \
     airgap-cli-linux-x86_64
 ```
 
@@ -93,7 +93,7 @@ If they match, the binary is what the source says it is.
 ```bash
 cosign verify-blob \
     --signature sbom.cdx.json.sig \
-    --key https://github.com/NoH/acsip/raw/main/trust/cosign.pub \
+    --key https://github.com/ordet-fa/acsip/raw/main/trust/cosign.pub \
     sbom.cdx.json
 ```
 

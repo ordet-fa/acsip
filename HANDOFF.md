@@ -52,26 +52,31 @@ Next: **T1.1 — scaffold hybrid monorepo.**
 
 ## 2. Current Session
 
-**Working on:** HANDOFF correction + public-repo decision
+**Working on:** CI pipeline stabilization & docs deployment
 **Status:** complete
 
 **What was done this session:**
 
-- Recognised the previous HANDOFF was session 00 (pre-scaffold) and
-  did not reflect Batches 1–9 or the bootstrap.
-- Rewrote HANDOFF for current state.
-- Updated `README.md` and `docs/index.md` to reflect public repo.
-- Added rule to `prompt.md`: the repository is public.
-- Updated `CHANGELOG.md` `[0.0.0]` to include Batches 7–9 and the
-  context/GitHub/verifier tooling.
+- Fixed `release.yml` placeholder to stop GitHub Actions YAML errors.
+- Fixed `security.yml` Trivy action version.
+- Fixed `ci.yml` `ci-gate` syntax error (the string formatting loop).
+- Fixed MkDocs strict mode by generating the full 52-ticket/18-ADR nav tree in `mkdocs.yml`.
+- Updated all broken relative paths in markdown files to absolute GitHub URLs (required by MkDocs strict mode).
+- Fixed the `docs.yml` deployment step to look in the `/site` directory instead of `/docs/site`.
+- Renamed Phase 1 tickets from `T1.1.md` to `T1.1-scaffold-monorepo.md` (and all others) to match the descriptive slug format of Phases 2-7.
+- Updated `mkdocs.yml` with the correct `ordet-fa.github.io` URL.
+- **Docs Site is now LIVE:** https://ordet-fa.github.io/acsip/
+- **CI is structurally sound:** `Docs` and `Security` pass. `ci.yml` correctly fails at `Preflight` waiting for T1.1.
 
 **Files touched this session:**
 
-- `HANDOFF.md` (this file)
-- `README.md`
-- `docs/index.md`
-- `prompt.md`
-- `CHANGELOG.md`
+- `.github/workflows/*.yml`
+- `docs/mkdocs.yml`
+- `docs/tickets/phase-1/*.md` (renamed)
+- Various docs files (link fixes)
+- `HANDOFF.md` (this update)
+
+**Uncommitted:** None. All changes committed and pushed.
 
 **Uncommitted:** All of the above. Commit as `chore: correct HANDOFF for post-bootstrap state`.
 
@@ -188,11 +193,12 @@ Request these via one `cat` batch.
 
 ## 8. Session Log
 
-| Date                    | Session | Focus                                     | Outcome                                                                                                                 | Threat-model impact     | Next            |
-| ----------------------- | ------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------- |
-| 2026-12-02              | 00      | Pre-Phase-1 planning                      | Initial HANDOFF, ADRs 0001/0002/0008/0009, Phase 1 ticket list                                                          | None — planning only    | Commit scaffold |
-| 2026-12-02 → 2026-12-05 | 01      | Batch delivery + bootstrap                | Batches 1–9 + prompt.md + context/GitHub/verifier scripts committed; public repo on GitHub; CI wired; scaffold verified | None — scaffolding only | T1.1            |
-| 2026-12-05              | 02      | HANDOFF correction + public-repo decision | HANDOFF rewritten for post-bootstrap state; README/docs/index/prompt/CHANGELOG updated for public repo                  | None — docs only        | T1.1            |
+| Date                    | Session | Focus                                     | Outcome                                                                                                                   | Threat-model impact     | Next            |
+| ----------------------- | ------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------- |
+| 2026-12-02              | 00      | Pre-Phase-1 planning                      | Initial HANDOFF, ADRs 0001/0002/0008/0009, Phase 1 ticket list                                                            | None — planning only    | Commit scaffold |
+| 2026-12-02 → 2026-12-05 | 01      | Batch delivery + bootstrap                | Batches 1–9 + prompt.md + context/GitHub/verifier scripts committed; public repo on GitHub; CI wired                      | None — scaffolding only | T1.1            |
+| 2026-12-05              | 02      | HANDOFF correction + public-repo decision | HANDOFF rewritten; README/docs/index/prompt/CHANGELOG updated for public repo                                             | None — docs only        | T1.1            |
+| 2026-12-05              | 03      | CI Stabilization & Docs Deployment        | Fixed CI YAML syntax, Trivy version, MkDocs strict nav, and deployment paths. Renamed Phase 1 tickets. Docs site is live. | None — CI/docs only     | T1.1            |
 
 ## 9. Files of Interest
 

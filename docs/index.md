@@ -103,12 +103,12 @@ choice is specific to NoH's target population.
 - **Not audited:** see the warning above.
 - **Contributions:** strict policy per
   [ADR-0009](adr/0009-strict-contribution-policy.md). See
-  [CONTRIBUTING](https://github.com/NoH/acsip/blob/main/CONTRIBUTING.md).
+  [CONTRIBUTING](https://github.com/ordet-fa/acsip/blob/main/CONTRIBUTING.md).
 
 ## Reporting security issues
 
 Do **not** open a public issue. See
-[SECURITY.md](https://github.com/NoH/acsip/blob/main/SECURITY.md) for
+[SECURITY.md](https://github.com/ordet-fa/acsip/blob/main/SECURITY.md) for
 the private disclosure path.
 
 ## License
@@ -121,4 +121,4 @@ Mixed per [ADR-0007](adr/0007-licensing.md):
 - CC-BY-4.0 for documentation.
 
 Full details in
-[LICENSE-NOTICE.md](https://github.com/NoH/acsip/blob/main/LICENSE-NOTICE.md).
+[LICENSE-NOTICE.md](https://github.com/ordet-fa/acsip/blob/main/LICENSE-NOTICE.md).

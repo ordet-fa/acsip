@@ -14,7 +14,7 @@ assignees: []
 
   Do NOT use this template for:
     - Reporting an exploitable vulnerability (use the private
-      security advisory path: https://github.com/NoH/acsip/security/advisories/new)
+      security advisory path: https://github.com/ordet-fa/acsip/security/advisories/new)
     - General support questions (use Discussions)
     - Feature requests (use the feature template)
 

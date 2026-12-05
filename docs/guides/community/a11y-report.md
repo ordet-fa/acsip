@@ -53,7 +53,7 @@ and the plan for closing them.
 ## How to report an accessibility issue
 
 Accessibility issues are bugs. Use the
-[bug report template](https://github.com/NoH/acsip/issues/new?template=bug_report.md)
+[bug report template](https://github.com/ordet-fa/acsip/issues/new?template=bug_report.md)
 and tag the report with `a11y`. If the issue affects someone's
 ability to safely submit, say so in the report — it raises the
 severity.

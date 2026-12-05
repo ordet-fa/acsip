@@ -98,10 +98,10 @@ Install the air-gap CLI release:
 
 ```bash
 cd /tmp
-curl -LO https://github.com/NoH/acsip/releases/download/v1.0.0/airgap-cli-linux-x86_64
-curl -LO https://github.com/NoH/acsip/releases/download/v1.0.0/airgap-cli-linux-x86_64.sig
-curl -LO https://github.com/NoH/acsip/releases/download/v1.0.0/SHA256SUMS
-curl -LO https://github.com/NoH/acsip/releases/download/v1.0.0/SHA256SUMS.sig
+curl -LO https://github.com/ordet-fa/acsip/releases/download/v1.0.0/airgap-cli-linux-x86_64
+curl -LO https://github.com/ordet-fa/acsip/releases/download/v1.0.0/airgap-cli-linux-x86_64.sig
+curl -LO https://github.com/ordet-fa/acsip/releases/download/v1.0.0/SHA256SUMS
+curl -LO https://github.com/ordet-fa/acsip/releases/download/v1.0.0/SHA256SUMS.sig
 ```
 
 Then verify per `verify-release.md`. Only after verification:

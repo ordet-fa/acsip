@@ -31,9 +31,9 @@ It is designed to be shared with people who are not technical.
 ## If you are reporting a problem
 
 Bugs in the software go to the
-[issue tracker](https://github.com/NoH/acsip/issues). Security
+[issue tracker](https://github.com/ordet-fa/acsip/issues). Security
 issues go to `security@noh` (see
-[SECURITY.md](https://github.com/NoH/acsip/blob/main/SECURITY.md)) —
+[SECURITY.md](https://github.com/ordet-fa/acsip/blob/main/SECURITY.md)) —
 **never** the public issue tracker.
 
 If you have experienced a safety incident that you believe is

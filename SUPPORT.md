@@ -4,7 +4,7 @@
 
 | Question                                                          | Where                                                       |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| "How do I install / use module X?"                                | Open a discussion: https://github.com/NoH/acsip/discussions |
+| "How do I install / use module X?"                                | Open a discussion: https://github.com/ordet-fa/acsip/discussions |
 | "I found a bug in the client / backend / CLI"                     | Use the bug report template                                 |
 | "I have an idea for a feature"                                    | Use the feature request template                            |
 | "I want to discuss a design change that affects the threat model" | Use the security-adjacent template                          |

@@ -79,5 +79,5 @@ non-code artifacts that define the plan and the contract.
   compensating controls in ADR-0008 are the project's security posture
   until 1.0.
 
-[Unreleased]: https://github.com/NoH/acsip/compare/v0.0.0...HEAD
-[0.0.0]: https://github.com/NoH/acsip/releases/tag/v0.0.0
+[Unreleased]: https://github.com/ordet-fa/acsip/compare/v0.0.0...HEAD
+[0.0.0]: https://github.com/ordet-fa/acsip/releases/tag/v0.0.0
