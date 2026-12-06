@@ -230,14 +230,41 @@ Three KATs live in `test-vectors/`:
 - `kat-1byte.json` — 1-byte payload
 - `kat-64byte.json` — 64-byte payload
 
-Each KAT includes:
+Each KAT pins every input that affects the envelope bytes. No field is
+derived by default; a KAT that starts with derived fields set to `null`
+is seeded once with `scripts/verify-kats --seed`, then committed as
+concrete values. The seed workflow is described in
+`test-vectors/README.md`.
 
-- `ephemeral_sk_hex` — fixed ephemeral scalar for determinism
-- `recipient_pk_hex` — fixed recipient X25519 public key
-- `plaintext_hex`
-- `envelope_hex` — the exact byte sequence a conformant client MUST
-  produce
-- `expected_parse` — the fields a conformant parser MUST extract
+| Field | Hex / type | Length | Notes |
+| ----- | ---------- | ------ | ----- |
+| `name` | string | — | Matches filename stem. |
+| `description` | string | — | Human-readable. |
+| `ephemeral_sk_hex` | lowercase hex | 32 bytes | Fixed X25519 scalar; drives `epk` and `C_key`. |
+| `recipient_sk_hex` | lowercase hex | 32 bytes | Corresponding private key; lets the verifier exercise `crypto_box_seal_open`. |
+| `recipient_pk_hex` | lowercase hex | 32 bytes | Derived from `recipient_sk_hex` via `crypto_scalarmult_curve25519_base`. Pinned to catch base-mult drift. |
+| `ephemeral_pk_hex` | lowercase hex | 32 bytes | Present in `kat-empty.json` only, with `_derived_informational: true`. Documents the X25519 base-mult point a fresh implementer must hit. |
+| `plaintext_hex` | lowercase hex | 0, 1, or 64 bytes | Input to the payload AEAD. |
+| `ksym_hex` | lowercase hex | 32 bytes | Payload symmetric key. Pinned so `C_payload` is reproducible. |
+| `payload_nonce_hex` | lowercase hex | 24 bytes | Nonce for the payload AEAD. |
+| `timestamp_unix` | integer (u64) | — | Value written at offset 32. Pinned so the header bytes are deterministic. |
+| `version` | integer | — | MUST be `1`. Pinned explicitly so a parser regression fails loudly rather than on a default. |
+| `flags` | integer | — | MUST be `0`. |
+| `reserved_hex` | lowercase hex | 26 bytes (52 chars) | Concatenation of the two reserved fields (`offset 6..8` and `40..64`). MUST be all zero. |
+| `envelope_hex` | lowercase hex | variable | Exact bytes a conformant client MUST emit. |
+| `expected_parse` | object | — | Fields a conformant parser MUST extract (see below). |
 
-A KAT mismatch indicates either a client bug, a libsodium version
-drift, or a spec drift. All three are blockers.
+`expected_parse` MUST contain:
+
+- `n_key` — MUST be `80` in v1.0.
+- `n_payload` — MUST equal `24 + len(plaintext) + 16`.
+- `plaintext_len` — MUST equal `len(plaintext)`.
+- `timestamp` — MUST equal `timestamp_unix`.
+- `version` — MUST equal `version`.
+- `flags` — MUST equal `flags`.
+- `reserved_must_be_zero` — MUST be `true`; forces a parser to reject any
+  nonzero reserved byte even if the envelope bytes otherwise parse.
+
+The independent verifier at `scripts/verify-kats/` is the CI check that
+the spec and libsodium agree. A KAT mismatch indicates either a client
+bug, a libsodium version drift, or a spec drift. All three are blockers.

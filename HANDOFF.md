@@ -3,15 +3,16 @@
 > **Purpose:** Session-to-session state for NoH ACSIP.
 > **Rule:** Updated at every checkpoint. Committed after every update.
 > **Last updated:** 2026-12-06
-> **Session:** 01
+> **Session:** 02
 
 ## 1. Project State
 
-**T1.1 complete.** The hybrid monorepo scaffold is
-on disk, lockfiles committed, and `make check` passes end-to-end across
-all three toolchains. GitHub repo is public at `<personal>/acsip` (NoH
-org transfer at 1.0 per T7.4). The `Preflight` job should now pass and
-the `CI Gate` job is the last unverified acceptance criterion for T1.1.
+**T1.2 complete pending crypto-review sign-off.** The `.bin` envelope
+spec is final, three KATs are seeded and committed, and the independent
+verifier (`scripts/verify-kats/`, Rust) passes in both seed and check
+modes. The envelope bytes were verified by hand against `bin-format.md`
+§2 (byte-level offsets match). Normative corrections to `crypto.md` §3
+step 3 and ADR-0003 (sealed-box derivation) landed in the same batch.
 
 **What exists:**
 
@@ -20,102 +21,98 @@ the `CI Gate` job is the last unverified acceptance criterion for T1.1.
   4 workflows, 4 issue templates, 16 root config files, 12 scripts.
 - Three lockfiles: `pnpm-lock.yaml`,
   `apps/stateless-intake-fastapi/uv.lock`, `Cargo.lock`.
-- Source stubs (empty modules) for every package and app:
-  `packages/*/src/*.ts`, `apps/stateless-intake-fastapi/app/*.py`,
-  `apps/airgap-review-cli/crates/*/src/*.rs`.
-- `apps/frontend-e2e/` placeholder (real Playwright config at T2.6).
-- `.prettierrc.json` + `.prettierignore`.
-- `docs/handoffs/` + `docs/handoffs/archive/` (with `.gitkeep`).
+- Source stubs (empty modules) for every package and app.
+- `apps/frontend-e2e/` placeholder.
+- `docs/handoffs/` + `docs/handoffs/archive/` with `session-00.md`,
+  `session-01.md`.
 - Git hooks installed (`core.hooksPath = scripts/git-hooks`).
-- ADR-0019: Rust toolchain tracks latest stable (1.100.0).
+- **T1.2 deliverables:** `docs/spec/bin-format.md` §8 (expanded KAT
+  schema), three seeded KATs under `docs/spec/test-vectors/`,
+  `scripts/verify-kats/` (detached Rust workspace, seeded against
+  libsodium-sys-stable `=1.24.6`), `docs/spec/test-vectors/README.md`.
 
 **What does NOT yet exist:**
 
-- Any non-empty module logic. All `src/` files are `export {};` or
-  placeholder docstrings. T1.2 (`.bin` spec + KATs) is next.
-- `docs/spec/bin-format.md` test vectors
-  (`docs/spec/test-vectors/`).
-- Detailed `docs/spec/threat-model/` pages.
+- Any non-empty module logic in `packages/*` or the Rust CLI crates.
+  All `src/` files are `export {};`, docstring stubs, or `fn main() {}`.
 - Playwright config (T2.6).
+- Detailed `docs/spec/threat-model/` pages.
 
 **Decisions locked:**
 
 - Hybrid monorepo, three toolchains, `Makefile` orchestrator (ADR-0001)
-- `.bin` envelope v1 (ADR-0002)
+- `.bin` envelope v1 (ADR-0002) — **`C_key` length constraint corrected
+  to 80 bytes this session**
 - No external audit, compensating controls mandatory (ADR-0008)
 - Strict contribution policy (ADR-0009)
-- Rust 1.100.0, MSRV-aware resolver v3 (ADR-0019 — new this session)
+- Rust 1.100.0, MSRV-aware resolver v3 (ADR-0019)
 - Rust for `airgap-review-cli`
 - GitHub Actions only
-- Org: NoH
-- Repo public from bootstrap
-- Repo currently on personal GitHub account (NoH org transfer at T7.4)
+- Org: NoH; repo currently on personal GitHub account (transfer at T7.4)
 - Full scope, no cuts
 - No timeline pressure
+- **`libsodium-sys-stable` pinned exact `=1.24.6` in both root and
+  verifier — must stay in lockstep; KATs were seeded against this
+  version**
 
 Blockers: none.
 
-Next: **T1.2 — `.bin` envelope spec + KATs.**
+Next: **T1.3 — threat model v0.1 (Iran + Afghanistan).**
 
 ## 2. Current Session
 
-**Working on:** T1.1 — scaffold hybrid monorepo
-**Status:** complete — CI green on `5fbdac6`
+**Working on:** T1.2 — `.bin` envelope spec + KATs
+**Status:** complete pending crypto-review sign-off
 
 **What was done this session:**
 
-- Removed stale `spec` symlink (`git rm spec`) — matches prior resolution
-  (HANDOFF §4: `docs/spec/` only).
-- Removed stale `apps/airgap-review-cli/Cargo.lock` and
-  `apps/airgap-review-cli/Cargo.toml` (root is the workspace; sub-manifest
-  was 0-byte and unused).
-- Wrote all 0-byte per-package configs:
-  - `packages/shared-types/{package,tsconfig}.json`
-  - `packages/react-zero-knowledge-intake/{package,tsconfig}.json`
-  - `apps/stateless-intake-fastapi/pyproject.toml`
-  - `apps/airgap-review-cli/crates/*/Cargo.toml` (per-crate)
-  - `apps/frontend-e2e/package.json` + `README.md` (placeholder)
-- Added `.prettierrc.json` (`printWidth: 100`) + `.prettierignore`.
-- Filled source stubs (13 files): `export {};`, FastAPI stub,
-  cargo `fn main() {}`.
-- Generated lockfiles: `pnpm install`, `uv sync`,
-  `cargo generate-lockfile` + `cargo fetch --locked`.
-- **ADR-0019 accepted:** Rust toolchain bumped 1.83.0 → 1.100.0,
-  `resolver = "3"`, `rust-version = "1.100"`. 1.83 could not parse
-  edition-2024 manifests pulled in transitively
-  (`windows-link 0.101.0`, `darling 0.24.1`, `instability 0.3.14`,
-  `clap 4.6.10`).
-- Added `pytest-cov>=7` to Python dev deps (CI runs `--cov=app`).
-- Extended `Makefile format-check` to run `ruff format --check`
-  (previously only prettier + `cargo fmt --check`; CI already ran it).
-- Fixed `Clippy` 1.100 lint priorities in `[workspace.lints.*]`
-  (`priority = -1` for `rust_2018_idioms`, `all`, `pedantic`,
-  `nursery`).
-- Fixed `doc_markdown` on `YubiKey` / `TUI` in crate doc comments.
-- Targeted `#[allow(clippy::missing_const_for_fn)]` on `main`.
-- Added `unused_dependencies = "allow"` to `[workspace.lints.cargo]`
-  alongside the existing `unused_workspace_dependencies`.
-- Per-package `tsBuildInfoFile` overrides in each package's
-  `tsconfig.json` to avoid a base-config collision at repo root.
-- `make check` green: prettier, `cargo fmt --check`, turbo lint ×3,
-  `ruff check`, turbo typecheck ×3, `mypy`, `cargo clippy
-  -- -D warnings`, turbo test ×3, `pytest`, `cargo test`.
+- Confirmed `bin-format.md` §2 header layout matches the byte layout the
+  verifier produces (offsets, lengths, reserved-split at 6..8 and 40..64).
+- Authored the KAT schema: extended from the ticket's minimum with
+  `ksym_hex`, `payload_nonce_hex`, `timestamp_unix`, `version`, `flags`,
+  `reserved_hex`, `recipient_sk_hex`, and an `expected_parse` block
+  containing `version`, `flags`, and `reserved_must_be_zero: true`.
+  Added `ephemeral_pk_hex` only in `kat-empty.json`, marked
+  `_derived_informational`.
+- Seeded three KATs deterministically and verified the envelope bytes by
+  hand against the spec.
+- Wrote `scripts/verify-kats/` — a detached Rust workspace using
+  `libsodium-sys-stable` directly (`crypto_core_hchacha20`,
+  `crypto_scalarmult_curve25519`, `crypto_generichash`,
+  `crypto_aead_xchacha20poly1305_ietf_encrypt`). Supports `--seed` mode
+  (fills null derived fields, refuses to overwrite, refuses when `CI`
+  is set) and default check mode (per-KAT, per-field, per-offset diff).
+- Corrected `crypto.md` §3 step 3 and ADR-0003 Layer 2: the sealed-box
+  nonce is `BLAKE2b(epk || K_pub)` truncated to 24 bytes, and key
+  derivation is `HChaCha20(zero_nonce, X25519(esk, K_pub))`. BLAKE2b is
+  not used for key derivation. The prior text described a mixed-up
+  construction that would have produced wrong bytes if implemented
+  literally.
+- Corrected ADR-0002's `C_key` length note (48 → 80 bytes).
+- Pinned `libsodium-sys-stable` to exact `=1.24.6` in both root
+  `Cargo.toml` and `scripts/verify-kats/Cargo.toml` so that when T4.2
+  wires libsodium into `airgap-core`, the resolution cannot drift from
+  the KAT-seeded version.
+- Added the `Verify .bin KATs (T1.2)` step to the `rust` CI job.
 
 **Files touched this session:**
 
-- Root: `Cargo.toml`, `rust-toolchain.toml`, `package.json`,
-  `turbo.json`, `Makefile`, `.prettierrc.json`, `.prettierignore`
-- `packages/*/{package.json,tsconfig.json,src/*}`
-- `apps/stateless-intake-fastapi/{pyproject.toml,app/*,tests/*,uv.lock}`
-- `apps/airgap-review-cli/crates/*/{Cargo.toml,src/*}`
-- `apps/frontend-e2e/` (new)
-- `.github/workflows/ci.yml` (toolchain 1.83.0 → 1.100.0)
-- `docs/adr/0019-rust-toolchain-msrv.md` (new)
-- `docs/adr/index.md`, `docs/mkdocs.yml` (ADR-0019 rows)
-- `docs/handoffs/archive/session-00.md` (new)
+- `docs/spec/bin-format.md` (§8 replaced)
+- `docs/spec/crypto.md` (§3 step 3 corrected)
+- `docs/spec/test-vectors/README.md` (new)
+- `docs/spec/test-vectors/kat-{empty,1byte,64byte}.json` (seeded)
+- `docs/adr/0002-bin-envelope-format.md` (errata)
+- `docs/adr/0003-crypto-construction.md` (Layer 2 corrected)
+- `scripts/verify-kats/Cargo.toml` (new)
+- `scripts/verify-kats/Cargo.lock` (new, generated)
+- `scripts/verify-kats/src/main.rs` (new)
+- `Cargo.toml` (`libsodium-sys-stable` pinned exact)
+- `.github/workflows/ci.yml` (KAT verify step)
+- `.gitignore` (`scripts/verify-kats/target/`)
+- `docs/handoffs/archive/session-01.md` (copy of prior HANDOFF)
 - `HANDOFF.md` (this update)
 
-**Uncommitted:** None (committed as `T1.1: scaffold hybrid monorepo`).
+**Uncommitted:** all of the above.
 
 ## 3. Completed Tickets
 
@@ -125,6 +122,7 @@ Next: **T1.2 — `.bin` envelope spec + KATs.**
 | —      | Bootstrap (Batches 1–9 + tooling) | session 00         | Committed before session-00 archive |
 | —      | CI stabilization & docs deploy    | session 00         | Before session-00 archive |
 | T1.1   | Scaffold hybrid monorepo          | `5fbdac6`          | CI green (2026-12-06) |
+| T1.2   | `.bin` envelope spec + KATs       | (this commit)      | Pending crypto-review sign-off |
 
 ## 4. Deviations from Spec
 
@@ -143,18 +141,31 @@ Next: **T1.2 — `.bin` envelope spec + KATs.**
 | 2026-12-06 | T1.1 AC                            | `apps/frontend-e2e/` created                           | Referenced by `pnpm-workspace.yaml` + `Makefile`. Real config at T2.6 |
 | 2026-12-06 | T1.1 AC                            | `Makefile format-check` includes `ruff format --check` | Was a real gap — CI already ran it |
 | 2026-12-06 | T1.1 AC                            | `docs/handoffs/` + `.gitkeep` added                    | `verify-scaffold.sh` requires the dir; empty dirs don't survive git |
+| 2026-12-06 | T1.2 AC                            | Verifier is `scripts/verify-kats/` (Rust), not `scripts/verify-kats.py` | PyNaCl lacks `crypto_core_hchacha20` and the XChaCha20 sealed-box variant; adding a new Python libsodium dependency on a crypto path would require an ADR-0009 review. The Rust path reuses `libsodium-sys-stable` already in the workspace. |
+| 2026-12-06 | T1.2 AC                            | KAT schema extended beyond ticket AC                   | Ticket AC listed only 4 fields; deterministic reconstruction also needs `ksym_hex`, `payload_nonce_hex`, `timestamp_unix`, and (for open-path exercise) `recipient_sk_hex`, plus pinned `version`/`flags`/`reserved_hex`. Documented in `bin-format.md` §8. |
+| 2026-12-06 | T1.2 AC                            | `libsodium-sys-stable` root pin `"1.22"` → `"=1.24.6"`  | Verifier resolved 1.24.6 via semver; pinning both root and verifier to exact removes future drift risk when T4.2 wires libsodium into `airgap-core`. |
+| 2026-12-06 | ADR-0002 (`C_key` constraint)      | "X25519 sealed key is 48 bytes" → "80 bytes"           | Errata; spec already had it right (`bin-format.md` §3). |
+| 2026-12-06 | `crypto.md` §3 step 3, ADR-0003    | Sealed-box derivation corrected                        | Prior text mixed BLAKE2b into key derivation and omitted recipient key from the nonce. Actual construction: `nonce = BLAKE2b(epk || K_pub)[:24]`, `K_seal = HChaCha20(0, X25519(esk, K_pub))`. Verified against libsodium source. No construction change — text fix only. |
 
 ## 5. Open Questions / Decisions Pending
 
-Resolved since session 00:
+Resolved since session 01:
 
-- ~~Timeline rebaselining~~ — no rebaseline, full scope.
-- ~~MVP scope compression~~ — no cuts.
-- ~~`spec/` location~~ — `docs/spec/` only; symlink removed in T1.1.
-- ~~Rust toolchain~~ — ADR-0019 accepted: 1.100.0, resolver v3.
+- ~~KAT schema completeness~~ — extended in T1.2, documented in
+  `bin-format.md` §8.
+- ~~Verifier implementation language~~ — Rust, at
+  `scripts/verify-kats/`.
 
 Still open:
 
+- [ ] **`libsodium-sys-stable` vs libsodium C library version.**
+      The crate version does not track the C library version. Confirm
+      whether on Linux the crate links the system `libsodium-dev`
+      (distro-version-dependent) or vendors its own source. If the
+      former, the KATs pin the crate, not the C library, and a distro
+      bump could change behaviour. Investigate before T4.2 declares
+      libsodium byte-compatible. **Blocks T4.3 going to air-gap
+      operator use.**
 - [ ] **PGP key custody.** Who holds the `security@noh` private key?
       Decide at T1.5.
 - [ ] **Staging environment.** None exists. Needed for Playwright E2E
@@ -165,75 +176,91 @@ Still open:
       placeholder. Identify native-speaker reviewer.
 - [ ] **Cargo `unused_*` allows.** `[workspace.lints.cargo]` in T1.1
       allows `unused_workspace_dependencies` (7 workspace deps declared
-      ahead of use: `libsodium-sys-stable`, `zeroize`, `serde`,
-      `serde_json`, `sha2`, `cryptoki`, `airgap-tui`) and
-      `unused_dependencies` (per-crate: `airgap-cli` declares
-      `airgap-core`/`clap`/`thiserror` before T4.3). **Remove both
-      allows at T4.1** once the crates are populated.
+      ahead of use) and `unused_dependencies`. `libsodium-sys-stable`
+      is now used by the verifier (outside the workspace, so not
+      counted); remove both allows at T4.1 once the CLI crates are
+      populated.
 - [ ] **TS module resolution.** `tsconfig.base.json` uses
       `moduleResolution: "Bundler"` + `tsc -b`, so `dist/` is not
-      node-runnable. Unit tests need Vitest (T2.5). Decision (keep
-      Bundler for library consumers, or per-package `NodeNext`
-      overrides) at T2.1.
+      node-runnable. Unit tests need Vitest (T2.5). Decision at T2.1.
 - [ ] **TS typecheck + project references.** RZKI's `typecheck` is
       `tsc --noEmit -p .` with a `references` entry to shared-types.
-      Works under `make check` (turbo's `^build` guarantees shared-types
-      is built first), but fails on direct `pnpm run typecheck` from
-      clean. Decision at T2.1: switch to `tsc -b`, or add
-      `@noh/shared-types: workspace:*` and rely on node_modules
-      resolution.
-- [ ] **pnpm 12.26.0 available** (current pin 10.33.0). Breaking change
-      to `packageManager` + lockfile format. Evaluate at T7.1 or
-      earlier if a CVE forces it.
+      Works under `make check` but fails on direct `pnpm run typecheck`
+      from clean. Decision at T2.1.
+- [ ] **`pnpm` 12.26.0 available** (current pin 10.33.0). Breaking
+      change to `packageManager` + lockfile format. Evaluate at T7.1
+      or earlier if a CVE forces it.
 - [ ] **Rust 1.100 pin review.** Per ADR-0019 review trigger: at each
-      phase boundary, and on any Cargo.lock crate whose declared MSRV
+      phase boundary, and on any `Cargo.lock` crate whose declared MSRV
       is above ours.
+- [ ] **Verifier is detached from the root workspace.**
+      `cargo fmt --all --check` and `cargo clippy --workspace` do not
+      reach `scripts/verify-kats/`. Currently only `cargo run --locked`
+      runs against it in CI. Decide at T1.4 whether to add per-crate
+      fmt/clippy steps or accept the gap.
 
 ## 6. Next Action
 
-**T1.2 — `.bin` envelope spec + KATs.**
+**T1.3 — threat model v0.1 (Iran + Afghanistan).**
 
-Rationale: T1.1 is complete except for the CI green checkbox. T1.2 is
-the protocol contract — no module can implement crypto or wire format
-before the envelope spec is final and KATs exist. Everything in
-Phases 2–6 depends on it.
+Rationale: T1.2 defined the wire format. T1.3 defines the adversary the
+format must survive. Every subsequent ticket in Phases 2–6 defends
+against a specific threat enumerated in this ticket. T1.3 is 12h —
+the largest single Phase 1 ticket — and blocks T1.10 (NoH workshop),
+T7.2 (public spec + audit-prep), and the internal red-team pass at
+T6.6.
 
-**T1.2 scope** (from `docs/tickets/phase-1/T1.2-bin-envelope-spec-kats.md`):
+**T1.3 scope** (from `docs/tickets/phase-1/T1.3-threat-model.md`,
+to be read at kickoff):
 
-- Finalise `docs/spec/bin-format.md`.
-- Author KAT vectors under `docs/spec/test-vectors/`.
-- Cross-check against `docs/spec/crypto.md` and ADR-0002 / ADR-0003.
-- Produce or wire `scripts/verify-kats.py`.
+- Threat model v0.1 for two named adversary contexts (Iran,
+  Afghanistan).
+- STRIDE or equivalent per asset.
+- Explicit out-of-scope list (timing attacks per ADR-0012, replay
+  per crypto.md §6, etc.).
 
-**Before starting T1.2:**
+**Before starting T1.3:**
 
-- Run `bash scripts/context.sh` and paste the output.
+- Confirm T1.2 crypto review sign-off has landed (ADR-0009 rule: two
+  reviewers on security paths).
 - `bash scripts/verify-scaffold.sh --quiet` → 0 failures.
 - `make check` green on `main`.
-- Confirm CI is green on the T1.1 push (the pending checkbox).
+- `bash scripts/context.sh` output pasted at next kickoff.
 
-**After T1.2:** T1.3 (threat model).
+**After T1.3:** T1.4 (CI skeleton finalization — already largely
+present, needs the T1.3 threat model referenced from the workflow
+comments) or T1.5, depending on which is unblocked first.
 
 ## 7. Environment / Non-Obvious Notes
 
-- Node 22.23.3, pnpm 10.33.0, Python 3.12, Rust 1.100.0, libsodium 1.22.
+- Node 22.23.3, pnpm 10.33.0, Python 3.12, Rust 1.100.0,
+  **libsodium 1.22** (project constant; on CI the `rust` job installs
+  system `libsodium-dev` — see §5 open item).
 - **`gh` CLI installed and authenticated.** Scopes include `repo`,
   `read:org`, `workflow`.
 - **Repo at `<personal>/acsip`, public.** Migration to `NoH/acsip`
   at T7.4.
-- **`core.hooksPath = scripts/git-hooks`.** Verify with
-  `git config core.hooksPath`.
+- **`core.hooksPath = scripts/git-hooks`.**
 - **Branch protection on `main`** requires `Preflight` and `CI Gate`
-  checks, signed commits, linear history, one review.
+  checks, signed commits, linear history, one review. **Crypto paths
+  need two reviewers (ADR-0009).** `docs/spec/crypto.md`,
+  `docs/spec/bin-format.md`, ADR-0002/0003, and anything under
+  `scripts/verify-kats/` are crypto paths.
 - **Pages source is GitHub Actions.** Docs workflow builds on PR,
   deploys on `main`.
 - **Context reload:** `prompt.md` + `bash scripts/context.sh`.
 - **Scaffold check:** `bash scripts/verify-scaffold.sh --quiet`.
 - **Turborepo caches TS only.** Python and Rust re-run every CI run.
+- **Verifier is a detached Cargo workspace** at `scripts/verify-kats/`.
+  Its `Cargo.lock` is committed separately from the root lockfile.
+  `libsodium-sys-stable` pin must match root `Cargo.toml` exactly.
+  Seeding mode refuses to run when `CI` is set; check mode is the CI
+  default. Do not weaken the fail path.
 - **`make` is the orchestrator, not `turbo`.**
 - **Mixed licensing.** No root `LICENSE`. Each module carries its own.
-- **GPG signing required on `main`.** Set `user.signingkey` before
-  the first signed commit.
+  `scripts/verify-kats/` is MIT (tool), the CLI is GPL-3.0-or-later.
+- **GPG signing required on `main`.** Set `user.signingkey` before the
+  first signed commit.
 - **gitleaks custom rules** catch Persian/Arabic phone numbers and GPS.
 - **No real data.** Fixtures synthetic. Test phone: `09120000000`.
 - **Repo is public.** No operational details, real tokens, real
@@ -245,7 +272,8 @@ Phases 2–6 depends on it.
 | Date                    | Session | Focus                                                    | Outcome                                                                                                       | Threat-model impact       | Next |
 | ----------------------- | ------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- | ---- |
 | 2026-12-02 → 2026-12-05 | 00      | Pre-Phase-1 planning; bootstrap; CI stabilization & docs | Scaffold committed; 18 ADRs; 52 tickets; docs site live; CI gated on T1.1                                     | None — planning/scaffold  | T1.1 |
-| 2026-12-06              | 01      | T1.1 — scaffold hybrid monorepo                          | Lockfiles; source stubs; ADR-0019 (Rust 1.100.0); `make check` green; CI green on 5fbdac6                               | None — scaffolding only   | T1.2 |
+| 2026-12-06              | 01      | T1.1 — scaffold hybrid monorepo                          | Lockfiles; source stubs; ADR-0019 (Rust 1.100.0); `make check` green; CI green on 5fbdac6                     | None — scaffolding only   | T1.2 |
+| 2026-12-06              | 02      | T1.2 — `.bin` envelope spec + KATs                       | Spec finalized; 3 KATs seeded; Rust verifier at `scripts/verify-kats/`; crypto.md §3 and ADR-0003 sealed-box derivation corrected (BLAKE2b nonce, HChaCha20 key derivation); ADR-0002 48→80 errata; `libsodium-sys-stable` pinned =1.24.6 | Wire format defined; error taxonomy stable; no adversary analysis yet | T1.3 |
 
 ## 9. Files of Interest
 
@@ -253,11 +281,13 @@ Phases 2–6 depends on it.
 - Scaffold verifier: `scripts/verify-scaffold.sh`
 - GitHub setup: `scripts/github-setup.sh`, `docs/runbooks/github-setup.md`
 - Spec: `docs/spec/acsip-v1.md`
-- Envelope: `docs/spec/bin-format.md` + `docs/spec/test-vectors/`
-- Threat model: `docs/spec/threat-model.md`
+- Envelope: `docs/spec/bin-format.md` §8 + `docs/spec/test-vectors/`
+- KAT verifier: `scripts/verify-kats/`
+- Threat model: `docs/spec/threat-model.md` (next ticket)
 - Audit prep: `docs/spec/audit-prep.md` (ADR-0008)
-- ADRs: `docs/adr/index.md` (now 19)
+- ADRs: `docs/adr/index.md` (19)
 - Tickets: `docs/tickets/index.md`
 - Runbooks: `docs/runbooks/index.md`
 - CI: `.github/workflows/`
-- Session archive: `docs/handoffs/archive/session-00.md`
+- Session archive: `docs/handoffs/archive/session-00.md`,
+  `docs/handoffs/archive/session-01.md`

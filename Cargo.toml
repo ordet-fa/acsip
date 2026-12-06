@@ -18,8 +18,10 @@ repository = "https://github.com/NoH/acsip"
 authors = ["NoH ACSIP contributors"]
 
 [workspace.dependencies]
-# Core crypto — direct libsodium, no wrappers (ADR-0008: no novel primitives)
-libsodium-sys-stable = "1.22"
+# Core crypto — direct libsodium, no wrappers (ADR-0008: no novel primitives).
+# Pinned exact: this MUST match scripts/verify-kats/Cargo.toml.
+# T1.2 KATs were seeded against 1.24.6; bumping requires re-seeding and crypto review.
+libsodium-sys-stable = "=1.24.6"
 
 # Zeroization
 zeroize = { version = "1.8", features = ["derive"] }

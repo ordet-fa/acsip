@@ -70,23 +70,27 @@ C_payload = nonce || aead_out
 `additional_data` is empty in v1.0. A v1.x extension MAY bind
 metadata into the AD; v1.0 readers MUST use empty AD.
 
-### Step 3 — Seal `K_sym`
+### Step 3 — Seal K_sym
 
-```
 C_key = crypto_box_seal(K_sym, K_pub)
-```
 
-`crypto_box_seal` internally:
+`crypto_box_seal` is libsodium's one-shot sealed box
+(`crypto_box_curve25519xchacha20poly1305_seal`). Internally:
 
-1. Generates ephemeral X25519 keypair `(esk, epk)`.
-2. Computes `S = X25519(esk, K_pub)`.
-3. Derives `K_seal = BLAKE2b(S || epk || K_pub)` (truncated to key
-   length).
-4. Encrypts `K_sym` with `K_seal` under XChaCha20-Poly1305.
-5. Outputs `epk || ciphertext || tag` = 32 + 32 + 16 = 80 bytes.
+1. Generate an ephemeral X25519 keypair `(esk, epk)`.
+2. Compute `nonce = BLAKE2b(epk || K_pub)` truncated to 24 bytes
+   (`_crypto_box_curve25519xchacha20poly1305_seal_nonce`). This is a
+   derived nonce, not a random one.
+3. Compute `S = X25519(esk, K_pub)`.
+4. Derive `K_seal = HChaCha20(zero_nonce, S)`
+   (`crypto_box_curve25519xchacha20poly1305_beforenm`). BLAKE2b is
+   **not** used for key derivation.
+5. Encrypt `K_sym` with `K_seal` under XChaCha20-Poly1305 using
+   `nonce`.
+6. Output `epk || ciphertext || tag` = 32 + 32 + 16 = 80 bytes.
 
-The ephemeral key `esk` is zeroized internally by libsodium after
-the seal operation.
+The ephemeral key `esk` is zeroized internally by libsodium after the
+seal operation.
 
 ### Step 4 — Zeroize
 

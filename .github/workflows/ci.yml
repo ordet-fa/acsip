@@ -163,6 +163,9 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
+      - name: Verify .bin KATs (T1.2)
+        run: cargo run --locked --release --manifest-path scripts/verify-kats/Cargo.toml
+
   ci-gate:
     name: CI Gate
     needs: [preflight, typescript, python, rust]

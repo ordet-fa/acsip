@@ -46,17 +46,19 @@ Adopt option 3. The construction is a two-layer envelope:
 
 **Layer 2 — key sealing:**
 
-- Client generates an ephemeral X25519 keypair
-  `(esk, epk)` via `crypto.getRandomValues` for the scalar.
-- Derives a shared secret `S = X25519(esk, K_pub)`.
-- Derives `K_seal = BLAKE2b(S || epk || K_pub)` (libsodium's sealed
-  box derivation).
+- Generate an ephemeral X25519 keypair `(esk, epk)` via
+  `crypto.getRandomValues` for the scalar.
+- Compute `nonce = BLAKE2b(epk || K_pub)` truncated to 24 bytes.
+- Compute `S = X25519(esk, K_pub)`.
+- Derive `K_seal = HChaCha20(zero_nonce, S)`
+  (`crypto_box_curve25519xchacha20poly1305_beforenm`).
 - `C_key = crypto_box_curve25519xchacha20poly1305_seal(K_pub, K_sym)`.
   This is libsodium's one-shot sealed box; it handles the ephemeral
-  key, derivation, and AEAD internally.
-- `C_key` is a fixed-size container: the ephemeral public key (32 bytes)
-  - AEAD output (48 bytes for a 32-byte payload) = 80 bytes total. See
-    ADR-0002 for the `C_key` length constraint.
+  key, nonce derivation, and AEAD internally. BLAKE2b is used only
+  for the nonce, not for key derivation.
+- `C_key` is a fixed-size container: the ephemeral public key (32
+  bytes) plus AEAD output (48 bytes for a 32-byte payload) = 80 bytes
+  total. See ADR-0002 for the `C_key` length constraint.
 
 **Combined envelope:** `C_key || C_payload`, wrapped per ADR-0002.
 
@@ -99,6 +101,10 @@ sends one AEAD operation per envelope up to `MAX_PAYLOAD`).
 
 - The backend never decrypts. It only stores `C_key || C_payload`.
   This is the "zero-knowledge at rest" guarantee.
+- The sealed-box nonce is derived, not random; it is safe because epk
+  is fresh per submission. Reusing an ephemeral key would be
+  catastrophic. KATs pin ephemeral_sk precisely so the derivation is
+  exercised deterministically.
 
 ## Alternatives considered
 

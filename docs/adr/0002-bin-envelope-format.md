@@ -42,8 +42,9 @@ Constraints enforced by the parser:
 - `version == 0x01` (reject otherwise with `UnsupportedVersion`)
 - `flags == 0` in v1
 - `reserved` must be zero
-- `C_key length` in [48, 128] (X25519 sealed key is 48 bytes; allowance
-  for future schemes)
+- `C_key length` in [48, 128] (X25519 sealed key is 80 bytes:
+  32-byte ephemeral public key + 48-byte AEAD output; allowance for
+  future schemes)
 - `C_payload length` ≤ `MAX_PAYLOAD` (configurable, default 50 MiB)
 - Total file size == 64 + `C_key length` + `C_payload length`
 - `plaintext payload length` ≥ 0 and ≤ `MAX_PAYLOAD`
