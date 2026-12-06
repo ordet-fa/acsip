@@ -125,6 +125,8 @@ Next: **T1.3 — threat model v0.1 (Iran + Afghanistan).**
 - `.github/workflows/ci.yml` (KAT verify step)
 - `.gitignore` (`scripts/verify-kats/target/`)
 - `docs/handoffs/archive/session-01.md` (copy of prior HANDOFF)
+- `docs/tickets/phase-1/T1.2-bin-envelope-spec-kats.md` (ACs checked, deviations annotated)
+
 - `HANDOFF.md` (this update)
 
 **Uncommitted:** none. Pushed as `18de886` plus a HANDOFF follow-up.
