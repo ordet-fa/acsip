@@ -7,7 +7,7 @@
 
 ## 1. Project State
 
-**T1.1 complete pending CI verification.** The hybrid monorepo scaffold is
+**T1.1 complete.** The hybrid monorepo scaffold is
 on disk, lockfiles committed, and `make check` passes end-to-end across
 all three toolchains. GitHub repo is public at `<personal>/acsip` (NoH
 org transfer at 1.0 per T7.4). The `Preflight` job should now pass and
@@ -60,7 +60,7 @@ Next: **T1.2 — `.bin` envelope spec + KATs.**
 ## 2. Current Session
 
 **Working on:** T1.1 — scaffold hybrid monorepo
-**Status:** complete pending CI verification
+**Status:** complete — CI green on `5fbdac6`
 
 **What was done this session:**
 
@@ -124,7 +124,7 @@ Next: **T1.2 — `.bin` envelope spec + KATs.**
 | —      | Pre-Phase-1 planning              | session 00         | Initial HANDOFF |
 | —      | Bootstrap (Batches 1–9 + tooling) | session 00         | Committed before session-00 archive |
 | —      | CI stabilization & docs deploy    | session 00         | Before session-00 archive |
-| T1.1   | Scaffold hybrid monorepo          | `<sha-pending>`    | CI green follow-up: see §2 / §6 |
+| T1.1   | Scaffold hybrid monorepo          | `5fbdac6`          | CI green (2026-12-06) |
 
 ## 4. Deviations from Spec
 
@@ -245,7 +245,7 @@ Phases 2–6 depends on it.
 | Date                    | Session | Focus                                                    | Outcome                                                                                                       | Threat-model impact       | Next |
 | ----------------------- | ------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- | ---- |
 | 2026-12-02 → 2026-12-05 | 00      | Pre-Phase-1 planning; bootstrap; CI stabilization & docs | Scaffold committed; 18 ADRs; 52 tickets; docs site live; CI gated on T1.1                                     | None — planning/scaffold  | T1.1 |
-| 2026-12-06              | 01      | T1.1 — scaffold hybrid monorepo                          | Lockfiles; source stubs; ADR-0019 (Rust 1.100.0); `make check` green; CI pending                               | None — scaffolding only   | T1.2 |
+| 2026-12-06              | 01      | T1.1 — scaffold hybrid monorepo                          | Lockfiles; source stubs; ADR-0019 (Rust 1.100.0); `make check` green; CI green on 5fbdac6                               | None — scaffolding only   | T1.2 |
 
 ## 9. Files of Interest
 
