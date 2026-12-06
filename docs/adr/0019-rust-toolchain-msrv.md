@@ -97,5 +97,5 @@ Adopt **option 2**.
 - [Rust 1.100.0 announcement](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/)
 - [Rust 1.85.0 / Rust 2024 announcement](https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/)
 - [Cargo resolver v3 (MSRV-aware)](https://doc.rust-lang.org/nightly/cargo/reference/resolver.html#resolver-versions)
-- [HANDOFF §7 — project constants](../HANDOFF.md)
+- [HANDOFF §7 — project constants](https://github.com/ordet-fa/acsip/blob/main/HANDOFF.md)
 - Ticket T1.1 — `docs/tickets/phase-1/T1.1-scaffold-monorepo.md`

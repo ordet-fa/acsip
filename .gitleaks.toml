@@ -1,12 +1,47 @@
 title = "NoH ACSIP gitleaks configuration"
 
-# Inherit standard secret detection rules (AWS keys, generic API keys, etc.)
 [extend]
 useDefault = true
 
 # ---------------------------------------------------------------------------
+# Global allowlist. Applies to every rule below.
+#
+# History: the previous config used [[rules.allowlists]] at top level,
+# which in TOML attaches to the *last defined* [[rules]] entry (the
+# persian-name-marker rule) rather than globally. So persian-mobile-phone
+# matched lockfile hashes and documentation even though allowlists were
+# present. Fixed at T1.1 by moving to the top-level [allowlist] form.
+# ---------------------------------------------------------------------------
+
+[allowlist]
+description = "Global allowlists: fixtures, lockfiles, own config, docs quoting"
+
+paths = [
+  # Synthetic-fixture directories
+  '''(^|/)(test|tests|fixtures|test-vectors)/''',
+  '''(^|/)docs/spec/test-vectors/''',
+  # Lockfiles: long hash strings substring-match phone/PII regexes
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)uv\.lock$''',
+  '''(^|/)Cargo\.lock$''',
+  # The gitleaks config itself contains the regex examples
+  '''(^|/)\.gitleaks\.toml$''',
+  # Documentation may quote example patterns
+  '''\.md$''',
+  '''\.mdx$''',
+  '''\.txt$''',
+]
+
+regexes = [
+  # Synthetic test phone numbers, any prefix form
+  '''(?:\+?98|0098|0)?9120000000''',
+  '''(?:\+?98|0098|0)?9350000000''',
+  '''(?:\+?98|0098|0)?9000000000''',
+]
+
+# ---------------------------------------------------------------------------
 # PII detection rules — defense in depth against committing real submitter
-# data. These are best-effort, not exhaustive. See CONTRIBUTING.md rule 4.
+# data. Best-effort, not exhaustive. See CONTRIBUTING.md rule 4.
 # ---------------------------------------------------------------------------
 
 [[rules]]
@@ -19,8 +54,6 @@ keywords = ["+98", "0098", "0912", "0913", "0914", "0915", "0916", "0917", "0918
 id = "iranian-national-id"
 description = "Iranian national ID (10 digits)"
 regex = '''\b[0-9]{10}\b'''
-# This is noisy (matches any 10-digit number). Entropy is too low to help.
-# We rely on the path allowlists below to reduce false positives.
 
 [[rules]]
 id = "gps-coordinate"
@@ -31,43 +64,3 @@ regex = '''-?[0-9]{1,2}\.[0-9]{4,}\s*,\s*-?[0-9]{1,3}\.[0-9]{4,}'''
 id = "persian-name-marker"
 description = "Synthetic Persian name marker (indicates test fixture)"
 regex = '''نام\s*ساختگی|نام\s*تست'''
-
-# ---------------------------------------------------------------------------
-# Allowlists — synthetic test patterns and known-safe files
-# ---------------------------------------------------------------------------
-
-[[rules.allowlists]]
-description = "Synthetic phone numbers used in test fixtures"
-regexes = [
-  '''09120000000''',
-  '''09350000000''',
-  '''09000000000''',
-]
-
-[[rules.allowlists]]
-description = "Test and fixture paths — synthetic data expected here"
-paths = [
-  '''(^|/)(test|tests|fixtures|test-vectors)/''',
-  '''(^|/)docs/spec/test-vectors/''',
-]
-
-[[rules.allowlists]]
-description = "Documentation may quote example patterns"
-paths = [
-  '''\.md$''',
-  '''\.mdx$''',
-  '''\.txt$''',
-]
-
-[[rules.allowlists]]
-description = "The gitleaks config itself contains regex examples"
-paths = [
-  '''(^|/)\.gitleaks\.toml$''',
-]
-
-# ---------------------------------------------------------------------------
-# Known false-positive stubs
-# ---------------------------------------------------------------------------
-
-# Add specific file + line fingerprints here if a false positive is
-# unavoidable and the file cannot be moved to test/fixtures/.
