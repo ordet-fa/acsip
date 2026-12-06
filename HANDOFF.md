@@ -2,35 +2,41 @@
 
 > **Purpose:** Session-to-session state for NoH ACSIP.
 > **Rule:** Updated at every checkpoint. Committed after every update.
-> **Last updated:** 2026-12-05
-> **Session:** 02
+> **Last updated:** 2026-12-06
+> **Session:** 01
 
 ## 1. Project State
 
-**Pre-T1.1.** The scaffold is complete on disk and committed. GitHub
-repo is public at `<personal>/acsip` (NoH org transfer at 1.0 per
-T7.4). CI is wired and gated on T1.1. Scaffold verified by
-`scripts/verify-scaffold.sh`.
+**T1.1 complete pending CI verification.** The hybrid monorepo scaffold is
+on disk, lockfiles committed, and `make check` passes end-to-end across
+all three toolchains. GitHub repo is public at `<personal>/acsip` (NoH
+org transfer at 1.0 per T7.4). The `Preflight` job should now pass and
+the `CI Gate` job is the last unverified acceptance criterion for T1.1.
 
 **What exists:**
 
-- 18 ADRs, 52 tickets across phases 1–7, 9 spec docs, 11 runbooks,
-  5 module READMEs, 5 module docs pages, 9 guides, 4 workflows,
-  4 issue templates, 16 root config files, 12 scripts.
-- Git hooks installed (`core.hooksPath = scripts/git-hooks`): DCO
-  sign-off + commit message validator.
-- Context reload tooling (`prompt.md` + `scripts/context.sh`).
-- GitHub setup automation (`scripts/github-setup.sh` + runbook).
-- Scaffold verifier (`scripts/verify-scaffold.sh`).
+- 19 ADRs (0001–0019), 52 tickets across phases 1–7, 9 spec docs,
+  11 runbooks, 5 module READMEs, 5 module docs pages, 9 guides,
+  4 workflows, 4 issue templates, 16 root config files, 12 scripts.
+- Three lockfiles: `pnpm-lock.yaml`,
+  `apps/stateless-intake-fastapi/uv.lock`, `Cargo.lock`.
+- Source stubs (empty modules) for every package and app:
+  `packages/*/src/*.ts`, `apps/stateless-intake-fastapi/app/*.py`,
+  `apps/airgap-review-cli/crates/*/src/*.rs`.
+- `apps/frontend-e2e/` placeholder (real Playwright config at T2.6).
+- `.prettierrc.json` + `.prettierignore`.
+- `docs/handoffs/` + `docs/handoffs/archive/` (with `.gitkeep`).
+- Git hooks installed (`core.hooksPath = scripts/git-hooks`).
+- ADR-0019: Rust toolchain tracks latest stable (1.100.0).
 
 **What does NOT yet exist:**
 
-- `pnpm-lock.yaml`, `apps/stateless-intake-fastapi/uv.lock`,
-  `Cargo.lock` — T1.1 produces these.
-- `packages/react-zero-knowledge-intake/src/index.ts` — T1.1.
-- `packages/shared-types/src/index.ts` — T1.1.
-- `apps/stateless-intake-fastapi/app/main.py` — T1.1.
-- `apps/airgap-review-cli/crates/*/src/*.rs` — T1.1.
+- Any non-empty module logic. All `src/` files are `export {};` or
+  placeholder docstrings. T1.2 (`.bin` spec + KATs) is next.
+- `docs/spec/bin-format.md` test vectors
+  (`docs/spec/test-vectors/`).
+- Detailed `docs/spec/threat-model/` pages.
+- Playwright config (T2.6).
 
 **Decisions locked:**
 
@@ -38,69 +44,105 @@ T7.4). CI is wired and gated on T1.1. Scaffold verified by
 - `.bin` envelope v1 (ADR-0002)
 - No external audit, compensating controls mandatory (ADR-0008)
 - Strict contribution policy (ADR-0009)
+- Rust 1.100.0, MSRV-aware resolver v3 (ADR-0019 — new this session)
 - Rust for `airgap-review-cli`
 - GitHub Actions only
 - Org: NoH
-- **Repo is public from bootstrap** (changed from "private during MVP" — see §4)
-- **Repo currently on personal GitHub account** (NoH org transfer at T7.4)
-- **Full scope, no cuts** (user confirmed; see §5)
-- **No timeline pressure** (user confirmed; see §5)
+- Repo public from bootstrap
+- Repo currently on personal GitHub account (NoH org transfer at T7.4)
+- Full scope, no cuts
+- No timeline pressure
 
 Blockers: none.
 
-Next: **T1.1 — scaffold hybrid monorepo.**
+Next: **T1.2 — `.bin` envelope spec + KATs.**
 
 ## 2. Current Session
 
-**Working on:** CI pipeline stabilization & docs deployment
-**Status:** complete
+**Working on:** T1.1 — scaffold hybrid monorepo
+**Status:** complete pending CI verification
 
 **What was done this session:**
 
-- Fixed `release.yml` placeholder to stop GitHub Actions YAML errors.
-- Fixed `security.yml` Trivy action version.
-- Fixed `ci.yml` `ci-gate` syntax error (the string formatting loop).
-- Fixed MkDocs strict mode by generating the full 52-ticket/18-ADR nav tree in `mkdocs.yml`.
-- Updated all broken relative paths in markdown files to absolute GitHub URLs (required by MkDocs strict mode).
-- Fixed the `docs.yml` deployment step to look in the `/site` directory instead of `/docs/site`.
-- Renamed Phase 1 tickets from `T1.1.md` to `T1.1-scaffold-monorepo.md` (and all others) to match the descriptive slug format of Phases 2-7.
-- Updated `mkdocs.yml` with the correct `ordet-fa.github.io` URL.
-- **Docs Site is now LIVE:** https://ordet-fa.github.io/acsip/
-- **CI is structurally sound:** `Docs` and `Security` pass. `ci.yml` correctly fails at `Preflight` waiting for T1.1.
+- Removed stale `spec` symlink (`git rm spec`) — matches prior resolution
+  (HANDOFF §4: `docs/spec/` only).
+- Removed stale `apps/airgap-review-cli/Cargo.lock` and
+  `apps/airgap-review-cli/Cargo.toml` (root is the workspace; sub-manifest
+  was 0-byte and unused).
+- Wrote all 0-byte per-package configs:
+  - `packages/shared-types/{package,tsconfig}.json`
+  - `packages/react-zero-knowledge-intake/{package,tsconfig}.json`
+  - `apps/stateless-intake-fastapi/pyproject.toml`
+  - `apps/airgap-review-cli/crates/*/Cargo.toml` (per-crate)
+  - `apps/frontend-e2e/package.json` + `README.md` (placeholder)
+- Added `.prettierrc.json` (`printWidth: 100`) + `.prettierignore`.
+- Filled source stubs (13 files): `export {};`, FastAPI stub,
+  cargo `fn main() {}`.
+- Generated lockfiles: `pnpm install`, `uv sync`,
+  `cargo generate-lockfile` + `cargo fetch --locked`.
+- **ADR-0019 accepted:** Rust toolchain bumped 1.83.0 → 1.100.0,
+  `resolver = "3"`, `rust-version = "1.100"`. 1.83 could not parse
+  edition-2024 manifests pulled in transitively
+  (`windows-link 0.101.0`, `darling 0.24.1`, `instability 0.3.14`,
+  `clap 4.6.10`).
+- Added `pytest-cov>=7` to Python dev deps (CI runs `--cov=app`).
+- Extended `Makefile format-check` to run `ruff format --check`
+  (previously only prettier + `cargo fmt --check`; CI already ran it).
+- Fixed `Clippy` 1.100 lint priorities in `[workspace.lints.*]`
+  (`priority = -1` for `rust_2018_idioms`, `all`, `pedantic`,
+  `nursery`).
+- Fixed `doc_markdown` on `YubiKey` / `TUI` in crate doc comments.
+- Targeted `#[allow(clippy::missing_const_for_fn)]` on `main`.
+- Added `unused_dependencies = "allow"` to `[workspace.lints.cargo]`
+  alongside the existing `unused_workspace_dependencies`.
+- Per-package `tsBuildInfoFile` overrides in each package's
+  `tsconfig.json` to avoid a base-config collision at repo root.
+- `make check` green: prettier, `cargo fmt --check`, turbo lint ×3,
+  `ruff check`, turbo typecheck ×3, `mypy`, `cargo clippy
+  -- -D warnings`, turbo test ×3, `pytest`, `cargo test`.
 
 **Files touched this session:**
 
-- `.github/workflows/*.yml`
-- `docs/mkdocs.yml`
-- `docs/tickets/phase-1/*.md` (renamed)
-- Various docs files (link fixes)
+- Root: `Cargo.toml`, `rust-toolchain.toml`, `package.json`,
+  `turbo.json`, `Makefile`, `.prettierrc.json`, `.prettierignore`
+- `packages/*/{package.json,tsconfig.json,src/*}`
+- `apps/stateless-intake-fastapi/{pyproject.toml,app/*,tests/*,uv.lock}`
+- `apps/airgap-review-cli/crates/*/{Cargo.toml,src/*}`
+- `apps/frontend-e2e/` (new)
+- `.github/workflows/ci.yml` (toolchain 1.83.0 → 1.100.0)
+- `docs/adr/0019-rust-toolchain-msrv.md` (new)
+- `docs/adr/index.md`, `docs/mkdocs.yml` (ADR-0019 rows)
+- `docs/handoffs/archive/session-00.md` (new)
 - `HANDOFF.md` (this update)
 
-**Uncommitted:** None. All changes committed and pushed.
-
-**Uncommitted:** All of the above. Commit as `chore: correct HANDOFF for post-bootstrap state`.
+**Uncommitted:** None (committed as `T1.1: scaffold hybrid monorepo`).
 
 ## 3. Completed Tickets
 
-| Ticket | Title                             | Commit     | Notes                                                                             |
-| ------ | --------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| —      | Pre-Phase-1 planning              | session 00 | Original HANDOFF                                                                  |
-| —      | Bootstrap (Batches 1–9 + tooling) | session 01 | All files on disk and committed; GitHub repo created; CI wired; scaffold verified |
-
-No T-series tickets are complete yet. T1.1 is next.
+| Ticket | Title                             | Commit             | Notes |
+| ------ | --------------------------------- | ------------------ | ----- |
+| —      | Pre-Phase-1 planning              | session 00         | Initial HANDOFF |
+| —      | Bootstrap (Batches 1–9 + tooling) | session 00         | Committed before session-00 archive |
+| —      | CI stabilization & docs deploy    | session 00         | Before session-00 archive |
+| T1.1   | Scaffold hybrid monorepo          | `<sha-pending>`    | CI green follow-up: see §2 / §6 |
 
 ## 4. Deviations from Spec
 
-| Date       | Spec                    | Deviation                                                      | Rationale                                                                                                                                                                          |
-| ---------- | ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-02 | Original NoH timeline   | Development window is now Dec 2026 – Q1 2027                   | Original Sep–Dec window closed before work started                                                                                                                                 |
-| 2026-12-02 | ACSIP v1.0 doc          | Two-way comms deferred post-MVP                                | ADR-0013 formalises                                                                                                                                                                |
-| 2026-12-02 | Original scope          | Added scaffold, ADRs, docs site, strict CI as explicit Phase 1 | Overhead not in original 174h estimate                                                                                                                                             |
-| 2026-12-05 | §1 prior state          | **Repo is public, not private during MVP**                     | User decision; repo is designed to be safe to publish (no real data, strict contribution policy, no operator identities). Public also unlocks free-tier Pages + unlimited Actions. |
-| 2026-12-05 | §1 prior state          | **Repo on personal GitHub account, not NoH org**               | NoH org does not exist yet. Migration scheduled at T7.4.                                                                                                                           |
-| 2026-12-05 | §5 prior open questions | **Timeline rebaselining: closed**                              | User: "time is okay, don't worry." No rebaseline.                                                                                                                                  |
-| 2026-12-05 | §5 prior open questions | **MVP scope compression: closed**                              | User: "don't cut anything." Full ~224h scope proceeds.                                                                                                                             |
-| 2026-12-05 | §5 prior open questions | **`spec/` location: closed**                                   | `docs/spec/` only. No top-level symlink. All references resolve.                                                                                                                   |
+| Date       | Spec                               | Deviation                                              | Rationale |
+| ---------- | ---------------------------------- | ------------------------------------------------------ | --------- |
+| 2026-12-02 | Original NoH timeline              | Dev window now Dec 2026 – Q1 2027                      | Original Sep–Dec window closed |
+| 2026-12-02 | ACSIP v1.0 doc                     | Two-way comms deferred post-MVP                        | ADR-0013 |
+| 2026-12-02 | Original scope                     | Scaffold, ADRs, docs site, strict CI as explicit Phase 1 | Overhead not in original estimate |
+| 2026-12-05 | §1 prior state                     | Repo is public, not private during MVP                 | User decision |
+| 2026-12-05 | §1 prior state                     | Repo on personal GitHub account, not NoH org           | NoH org does not exist yet |
+| 2026-12-05 | §5 prior open questions            | Timeline rebaselining: closed                          | User: "time is okay" |
+| 2026-12-05 | §5 prior open questions            | MVP scope compression: closed                          | User: "don't cut anything" |
+| 2026-12-05 | §5 prior open questions            | `spec/` location: closed                               | `docs/spec/` only; symlink removed in T1.1 |
+| 2026-12-06 | Project constant (HANDOFF §7, ADR-0001) | Rust 1.83.0 → 1.100.0                             | ADR-0019 |
+| 2026-12-06 | T1.1 AC                            | Removed `apps/airgap-review-cli/Cargo.toml` (0-byte redundant) | Root `Cargo.toml` is the workspace |
+| 2026-12-06 | T1.1 AC                            | `apps/frontend-e2e/` created                           | Referenced by `pnpm-workspace.yaml` + `Makefile`. Real config at T2.6 |
+| 2026-12-06 | T1.1 AC                            | `Makefile format-check` includes `ruff format --check` | Was a real gap — CI already ran it |
+| 2026-12-06 | T1.1 AC                            | `docs/handoffs/` + `.gitkeep` added                    | `verify-scaffold.sh` requires the dir; empty dirs don't survive git |
 
 ## 5. Open Questions / Decisions Pending
 
@@ -108,97 +150,102 @@ Resolved since session 00:
 
 - ~~Timeline rebaselining~~ — no rebaseline, full scope.
 - ~~MVP scope compression~~ — no cuts.
-- ~~`spec/` location~~ — `docs/spec/` only.
+- ~~`spec/` location~~ — `docs/spec/` only; symlink removed in T1.1.
+- ~~Rust toolchain~~ — ADR-0019 accepted: 1.100.0, resolver v3.
 
 Still open:
 
 - [ ] **PGP key custody.** Who holds the `security@noh` private key?
-      Recommend: one NoH operator + one maintainer, both air-gapped.
       Decide at T1.5.
 - [ ] **Staging environment.** None exists. Needed for Playwright E2E
-      (T2.6) and air-gap drill (T6.4). Recommend a co-tenant host
-      outside Iran/Afghanistan at T2.6.
-- [ ] **Operator hardware procurement.** T1.7 needs procurement lead
-      time. Confirm acquisition channel and delivery-address security.
+      (T2.6) and air-gap drill (T6.4). Decide at T2.6.
+- [ ] **Operator hardware procurement.** T1.7 needs lead time. Confirm
+      acquisition channel and delivery-address security.
 - [ ] **Persian/Dari/Arabic translation review.** T2.8 baseline is
-      placeholder copy. Native-speaker review needed for safety-critical
-      text (panic button, submission confirmation). Identify reviewer.
+      placeholder. Identify native-speaker reviewer.
+- [ ] **Cargo `unused_*` allows.** `[workspace.lints.cargo]` in T1.1
+      allows `unused_workspace_dependencies` (7 workspace deps declared
+      ahead of use: `libsodium-sys-stable`, `zeroize`, `serde`,
+      `serde_json`, `sha2`, `cryptoki`, `airgap-tui`) and
+      `unused_dependencies` (per-crate: `airgap-cli` declares
+      `airgap-core`/`clap`/`thiserror` before T4.3). **Remove both
+      allows at T4.1** once the crates are populated.
+- [ ] **TS module resolution.** `tsconfig.base.json` uses
+      `moduleResolution: "Bundler"` + `tsc -b`, so `dist/` is not
+      node-runnable. Unit tests need Vitest (T2.5). Decision (keep
+      Bundler for library consumers, or per-package `NodeNext`
+      overrides) at T2.1.
+- [ ] **TS typecheck + project references.** RZKI's `typecheck` is
+      `tsc --noEmit -p .` with a `references` entry to shared-types.
+      Works under `make check` (turbo's `^build` guarantees shared-types
+      is built first), but fails on direct `pnpm run typecheck` from
+      clean. Decision at T2.1: switch to `tsc -b`, or add
+      `@noh/shared-types: workspace:*` and rely on node_modules
+      resolution.
+- [ ] **pnpm 12.26.0 available** (current pin 10.33.0). Breaking change
+      to `packageManager` + lockfile format. Evaluate at T7.1 or
+      earlier if a CVE forces it.
+- [ ] **Rust 1.100 pin review.** Per ADR-0019 review trigger: at each
+      phase boundary, and on any Cargo.lock crate whose declared MSRV
+      is above ours.
 
 ## 6. Next Action
 
-**T1.1 — scaffold hybrid monorepo.**
+**T1.2 — `.bin` envelope spec + KATs.**
 
-Rationale: T1.1 produces the three lockfiles and the three source
-stubs. Until it lands, `Preflight` fails, CI cannot gate, and no
-ticket can be tested. T1.1 is the first real work.
+Rationale: T1.1 is complete except for the CI green checkbox. T1.2 is
+the protocol contract — no module can implement crypto or wire format
+before the envelope spec is final and KATs exist. Everything in
+Phases 2–6 depends on it.
 
-**Before starting T1.1:**
+**T1.2 scope** (from `docs/tickets/phase-1/T1.2-bin-envelope-spec-kats.md`):
 
-- Run `bash scripts/context.sh` and paste the output (or confirm this
-  HANDOFF is the latest).
-- Confirm `bash scripts/verify-scaffold.sh` still shows 0 failures.
-- Confirm `gh auth status` shows authenticated with the `workflow`
-  scope.
+- Finalise `docs/spec/bin-format.md`.
+- Author KAT vectors under `docs/spec/test-vectors/`.
+- Cross-check against `docs/spec/crypto.md` and ADR-0002 / ADR-0003.
+- Produce or wire `scripts/verify-kats.py`.
 
-**T1.1 scope** (from `docs/tickets/phase-1/T1.1-scaffold-monorepo.md`):
+**Before starting T1.2:**
 
-- Three lockfiles: `pnpm-lock.yaml`, `uv.lock`, `Cargo.lock`.
-- Source stubs: `packages/*/src/index.ts`,
-  `apps/stateless-intake-fastapi/app/main.py`,
-  `apps/airgap-review-cli/crates/*/src/*.rs`.
-- Per-package `package.json`, `pyproject.toml`, `Cargo.toml`,
-  `tsconfig.json`.
-- All three toolchains pass `make install && make check`.
+- Run `bash scripts/context.sh` and paste the output.
+- `bash scripts/verify-scaffold.sh --quiet` → 0 failures.
+- `make check` green on `main`.
+- Confirm CI is green on the T1.1 push (the pending checkbox).
 
-**Ask for files before proposing:** T1.1 depends on `package.json`,
-`pnpm-workspace.yaml`, `Cargo.toml`, `rust-toolchain.toml`,
-`tsconfig.base.json`, `Makefile`, `turbo.json`, `.nvmrc`,
-`.python-version`, and `docs/tickets/phase-1/T1.1-scaffold-monorepo.md`.
-Request these via one `cat` batch.
-
-**After T1.1:** T1.2 (`.bin` spec + KATs).
+**After T1.2:** T1.3 (threat model).
 
 ## 7. Environment / Non-Obvious Notes
 
-- Node 22.23.3, pnpm 10.33.0, Python 3.12, Rust 1.83.0, libsodium 1.22.
+- Node 22.23.3, pnpm 10.33.0, Python 3.12, Rust 1.100.0, libsodium 1.22.
 - **`gh` CLI installed and authenticated.** Scopes include `repo`,
-  `read:org`, `workflow`. If `workflow` is missing, `.github/workflows/`
-  pushes fail: `gh auth refresh -h github.com -s workflow`.
+  `read:org`, `workflow`.
 - **Repo at `<personal>/acsip`, public.** Migration to `NoH/acsip`
   at T7.4.
-- **`core.hooksPath = scripts/git-hooks`.** Do not use `.git/hooks/`.
-  Verify with `git config core.hooksPath`.
-- **First CI run is expected to fail at `Preflight`** until T1.1
-  produces the lockfiles. This is the correct gate, not a bug.
-- **Branch protection on `main` requires** `Preflight` and `CI Gate`
-  checks, signed commits, linear history, and one review. On a public
-  free-tier repo all of this applies.
-- **Pages source is GitHub Actions** (Settings → Pages). The docs
-  workflow builds on PR and deploys on `main`.
-- **Context reload:** `prompt.md` + `bash scripts/context.sh`. If the
-  assistant drifts, paste `prompt.md` and re-run `context.sh`.
-- **Scaffold check:** `bash scripts/verify-scaffold.sh --quiet`. Zero
-  failures expected before any ticket begins.
+- **`core.hooksPath = scripts/git-hooks`.** Verify with
+  `git config core.hooksPath`.
+- **Branch protection on `main`** requires `Preflight` and `CI Gate`
+  checks, signed commits, linear history, one review.
+- **Pages source is GitHub Actions.** Docs workflow builds on PR,
+  deploys on `main`.
+- **Context reload:** `prompt.md` + `bash scripts/context.sh`.
+- **Scaffold check:** `bash scripts/verify-scaffold.sh --quiet`.
 - **Turborepo caches TS only.** Python and Rust re-run every CI run.
 - **`make` is the orchestrator, not `turbo`.**
 - **Mixed licensing.** No root `LICENSE`. Each module carries its own.
-- **GPG signing required on `main`.** Set `user.signingkey` before the
-  first signed commit.
+- **GPG signing required on `main`.** Set `user.signingkey` before
+  the first signed commit.
 - **gitleaks custom rules** catch Persian/Arabic phone numbers and GPS.
-  Do not disable without an ADR.
-- **No real data.** Fixtures synthetic. For a test phone use `09120000000`.
-- **Repo is public.** Do not commit operational details, real bot
-  tokens, real domains, real operator identities, or real submissions.
-  ADR-0009 strict contribution policy applies.
+- **No real data.** Fixtures synthetic. Test phone: `09120000000`.
+- **Repo is public.** No operational details, real tokens, real
+  domains, operator identities. ADR-0009 strict contribution policy
+  applies.
 
 ## 8. Session Log
 
-| Date                    | Session | Focus                                     | Outcome                                                                                                                   | Threat-model impact     | Next            |
-| ----------------------- | ------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------- |
-| 2026-12-02              | 00      | Pre-Phase-1 planning                      | Initial HANDOFF, ADRs 0001/0002/0008/0009, Phase 1 ticket list                                                            | None — planning only    | Commit scaffold |
-| 2026-12-02 → 2026-12-05 | 01      | Batch delivery + bootstrap                | Batches 1–9 + prompt.md + context/GitHub/verifier scripts committed; public repo on GitHub; CI wired                      | None — scaffolding only | T1.1            |
-| 2026-12-05              | 02      | HANDOFF correction + public-repo decision | HANDOFF rewritten; README/docs/index/prompt/CHANGELOG updated for public repo                                             | None — docs only        | T1.1            |
-| 2026-12-05              | 03      | CI Stabilization & Docs Deployment        | Fixed CI YAML syntax, Trivy version, MkDocs strict nav, and deployment paths. Renamed Phase 1 tickets. Docs site is live. | None — CI/docs only     | T1.1            |
+| Date                    | Session | Focus                                                    | Outcome                                                                                                       | Threat-model impact       | Next |
+| ----------------------- | ------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- | ---- |
+| 2026-12-02 → 2026-12-05 | 00      | Pre-Phase-1 planning; bootstrap; CI stabilization & docs | Scaffold committed; 18 ADRs; 52 tickets; docs site live; CI gated on T1.1                                     | None — planning/scaffold  | T1.1 |
+| 2026-12-06              | 01      | T1.1 — scaffold hybrid monorepo                          | Lockfiles; source stubs; ADR-0019 (Rust 1.100.0); `make check` green; CI pending                               | None — scaffolding only   | T1.2 |
 
 ## 9. Files of Interest
 
@@ -209,7 +256,8 @@ Request these via one `cat` batch.
 - Envelope: `docs/spec/bin-format.md` + `docs/spec/test-vectors/`
 - Threat model: `docs/spec/threat-model.md`
 - Audit prep: `docs/spec/audit-prep.md` (ADR-0008)
-- ADRs: `docs/adr/README.md`
-- Tickets: `docs/tickets/README.md`
+- ADRs: `docs/adr/index.md` (now 19)
+- Tickets: `docs/tickets/index.md`
 - Runbooks: `docs/runbooks/index.md`
 - CI: `.github/workflows/`
+- Session archive: `docs/handoffs/archive/session-00.md`

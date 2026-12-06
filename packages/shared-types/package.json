@@ -1,0 +1,26 @@
+{
+  "name": "@noh/shared-types",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "prettier --check src",
+    "test": "echo 'no runtime tests yet (T2.5 covers envelope KATs)' && exit 0",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  }
+}

@@ -81,6 +81,8 @@ format-check:
 	pnpm exec prettier --check .
 	@echo ">> format check (Rust)"
 	cargo fmt --all --check
+	@echo ">> format check (Python)"
+	cd $(BACKEND_DIR) && uv run ruff format --check .
 
 format-ts:
 	pnpm exec prettier --write .

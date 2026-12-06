@@ -1,0 +1,47 @@
+[project]
+name = "acsip-stateless-intake"
+version = "0.0.0"
+description = "Stateless intake API for the ACSIP protocol"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.0.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses `assert` by design; bandit's S101 is a false positive for tests.
+"tests/**/*.py" = ["S101"]

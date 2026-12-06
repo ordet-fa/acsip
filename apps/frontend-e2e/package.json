@@ -1,0 +1,13 @@
+{
+  "name": "@noh/acsip-frontend-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Playwright E2E harness for the intake UI. Real config lands in T2.6.",
+  "scripts": {
+    "build": "echo 'placeholder — see T2.6' && exit 0",
+    "typecheck": "echo 'placeholder — see T2.6' && exit 0",
+    "lint": "echo 'placeholder — see T2.6' && exit 0",
+    "test": "echo 'placeholder — see T2.6' && exit 0",
+    "clean": "rm -rf dist .turbo node_modules"
+  }
+}

@@ -20,6 +20,8 @@
 | 0016 | Key rotation ceremony                                     | Accepted |
 | 0017 | CSP and SRI strategy                                      | Accepted |
 | 0018 | Reproducible builds for CLI                               | Accepted |
+| 0019 | Rust toolchain — track latest stable (1.100.0)            | Accepted |
+
 
 ## Adding a new ADR
 
