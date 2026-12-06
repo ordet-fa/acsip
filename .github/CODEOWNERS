@@ -1,10 +1,33 @@
-# Default
+# CODEOWNERS
+#
+# PURPOSE: review-request routing and (eventually) code-owner review
+# enforcement per ADR-0009. **Team handles below are inert until the
+# repo moves to the NoH org at T7.4.** GitHub silently ignores
+# non-existent team handles, so on `ordet-fa/acsip` this file
+# documents intent but does not enforce anything. Enforcement is
+# deferred (see HANDOFF §5, "Branch protection strengthening").
+#
+# At T7.4:
+#   1. Create `noh-lead`, `noh-crypto`, `noh-frontend`, `noh-backend`,
+#      `noh-rust`, `noh-devops` teams in the NoH org.
+#   2. Add the second maintainer to `noh-lead` and `noh-crypto`.
+#   3. Set `require_code_owner_reviews: true` on branch protection.
+#   4. Set `required_approving_review_count: 1` (2 for crypto paths —
+#      requires per-path rules; evaluate GitHub Rulesets vs. a CI
+#      check that queries PR review count).
+
+# Default — every file not otherwise matched.
 *                           @noh-lead
 
-# Security-sensitive paths — require crypto reviewer
-/docs/spec/                 @noh-lead @noh-crypto
-/packages/react-zero-knowledge-intake/src/crypto/  @noh-lead @noh-crypto
-/crates/airgap-core/        @noh-lead @noh-crypto
+# Security-sensitive paths — require crypto reviewer (ADR-0009).
+# Cover: normative crypto, normative envelope, ADRs (crypto-relevant
+# or not — over-inclusive by design), the KAT verifier, and the
+# backend's security module.
+/docs/spec/                                          @noh-lead @noh-crypto
+/docs/adr/                                           @noh-lead @noh-crypto
+/scripts/verify-kats/                                @noh-lead @noh-crypto
+/packages/react-zero-knowledge-intake/src/crypto/    @noh-lead @noh-crypto
+/apps/airgap-review-cli/crates/airgap-core/          @noh-lead @noh-crypto
 /apps/stateless-intake-fastapi/app/core/security.py  @noh-lead @noh-crypto
 
 # Module ownership
