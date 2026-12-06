@@ -1,202 +1,118 @@
 # Threat Model — Afghanistan
 
-**Status:** v0.1 (to be finalized at T1.10)
-**Parent:** `threat-model.md`
-**Last reviewed:** 2026-12-02
-**Reviewer:** Developer team (NoH review pending)
+**Status:** v0.1 (drafted; to be finalized at T1.10)
+**Date:** 2026-12-06
+**Parent:** `../threat-model.md` §8
+**Confidence:** Medium. Afghanistan's post-2021 environment is
+rapidly changing and less documented by outside researchers than
+Iran's. T1.10 is the primary source of field knowledge.
 
-## 1. Context
+## 1. Why Afghanistan is in scope
 
-Since the Taliban's return to power in August 2021, the space for
-free expression, women's rights, and minority protections in
-Afghanistan has collapsed. Journalists, women seeking education,
-LGBTQ+ individuals, former security personnel, and ethnic and
-religious minorities face severe physical, legal, and social threats.
+NoH serves submitters inside Afghanistan who face Taliban-directed
+surveillance, gender-based persecution under Taliban edicts,
+political violence, and statelessness risk. The threat model assumes
+a state adversary with rapidly consolidating capability and a
+primary emphasis on physical enforcement alongside network-level
+surveillance.
 
-The internet landscape in Afghanistan differs sharply from Iran's:
-less sophisticated state censorship infrastructure, but more
-physical threat, more instability, and less ability to use
-circumvention tools reliably.
+## 2. Network topology and ISP landscape
 
-## 2. Network-layer threats
+**Fragmented ISP landscape.** Afghanistan's ISPs are less centralized
+than Iran's. Major providers include Afghan Wireless, Roshan, Etisalat
+Afghanistan, MTN Afghanistan, and various local ISPs. Filtering is
+per-provider rather than systematic national-level, but this is
+changing as the Taliban consolidates telecom oversight (Ministry of
+Communications and Information Technology).
 
-### 2.1 Infrastructure
+**DPI and SNI filtering.** Less systematic than Iran but present.
+Blocking patterns depend on which provider the submitter uses.
+Encrypted Client Hello (ECH), where the browser and CDN support it,
+evades SNI inspection.
 
-- Internet coverage is uneven; urban areas (Kabul, Herat, Mazar-i-
-  Sharif, Kandahar) have reasonable connectivity; rural areas often
-  do not.
-- Mobile networks are the dominant access method. Fixed-line
-  broadband is limited.
-- **Electricity instability** affects device availability and
-  charging; submitters may work under time pressure.
-- **Cross-border reliance:** some Afghan traffic transits Iran or
-  Pakistan, exposing it to those states' filtering and surveillance
-  as well.
+**TLS interception.** Less documented than in Iran. Do not assume
+absent; certificate transparency monitoring is still the defense.
 
-### 2.2 Censorship
+**Mobile carriers.** SIM registration is required and tightened under
+Taliban oversight. Mobile numbers are correlators. Carrier
+cooperation with the current authorities is the assumed posture.
 
-- **Ministry of Communications and Information Technology** (under
-  Taliban control) regulates ISPs.
-- **Shutdowns** have been ordered (e.g., during protests, and in
-  specific provinces).
-- **Social media restrictions** targeted at content deemed against
-  sharia or Taliban policy; enforcement is inconsistent but has
-  included arrests for posting.
-- **Women's access** has been restricted by decree; enforcement
-  varies by region and household.
+**Internet shutdowns.** Historically localized and provincial-level.
+National shutdowns less frequent than Iran's but not absent.
 
-### 2.3 Interception
+## 3. Tor accessibility
 
-- Interception capability at the state level is less publicly
-  documented than Iran's. Technical capacity is unclear.
-- **Regional actors** (Pakistan, Iran, and possibly others) are
-  suspected of intercepting Afghan traffic that transits their
-  networks.
-- **Data localization** is not enforced at Iranian scale, but
-  domestic ISPs are not independent of state pressure.
+**Less systematically blocked than Iran.** Tor may work without
+bridges in some regions and ISPs. Pluggable transports help where
+blocked. Physical device inspection at checkpoints is the bigger
+threat than network-level blocking.
 
-### 2.4 SIM registration
+**Recommendation.** ACSIP does not require Tor. Afghan submitters
+for whom network-level correlation is a risk SHOULD use Tor; if
+direct access works, no bridge is required. Bridge distribution via
+NoH community channels as in the Iran case.
 
-- **SIM registration** requires identity documents. Anonymous SIMs
-  are difficult to obtain.
-- **Family-controlled SIMs** are common — a phone may be registered
-  to a father or husband, giving that person visibility into the
-  phone's use.
+## 4. Legal framework
 
-### 2.5 Implications for ACSIP
+- **Taliban decrees and sharia-influenced law.** Legal protections
+  available to submitters are limited and dependent on the specific
+  Taliban office and locality.
+- **No functioning independent judiciary.** Legal recourse is
+  unreliable; legal coercion is more like ad-hoc enforcement than
+  formal legal process.
+- **Gender-based edicts.** Taliban edicts since 2021 have curtailed
+  women's education, work, movement, and dress. Documented at scale
+  by UN and international press.
+- **Criminalization of contact with foreign organizations.**
+  Submitting to NoH itself may be framed as contact with an "enemy"
+  or "foreign-backed" entity.
 
-- Connectivity is a practical constraint, not a protocol one: the
-  UI must tolerate slow, intermittent connections.
-- Cross-border transit through Iran means Iranian filtering applies
-  to some Afghan traffic; the intake domain should be resilient to
-  both.
-- SIM registration means the submitter cannot be anonymous to their
-  ISP without an additional layer (Tor, foreign SIM, community
-  access point).
-- The domain-disguise strategy (ADR-0015) remains relevant but the
-  threat of physical discovery often dominates the digital.
+In-country legal warnings are mandatory (§3.3 of the parent doc).
+The specific warning text is a T2.7 / T7.6 decision, and MUST be
+reviewed with NoH field knowledge because the risk to women is
+materially higher than to men.
 
-## 3. Device-level threats
+## 5. Adversary specifics
 
-- **Physical device seizure** is common. Taliban raids on homes,
-  checkpoints, and border controls involve phone searches.
-- **Shared devices** are more common than in Iran; a woman's phone
-  may be inspected by a male family member.
-- **Low device security** — older Android versions without recent
-  security updates are prevalent.
-- **App-level scrutiny** — WhatsApp, Telegram, and browser history
-  are routinely checked.
+- **Taliban General Directorate of Intelligence (GDI)** — primary
+  intelligence adversary. Capabilities in flux as the current
+  government consolidates.
+- **Ministry for the Propagation of Virtue and the Prevention of
+  Vice (MPVPV)** — moral enforcement; directly relevant to gendered
+  surveillance.
+- **Provincial governors and local commanders** — enforcement
+  varies by locality; some are more aggressive than others.
+- **Domestic ISPs** — required to cooperate with Taliban telecom
+  oversight.
+- **Informants in communities** — social-engineering risk to
+  submitters and to NoH staff.
 
-### Implications for ACSIP
+## 6. Physical and social
 
-- The panic button must work reliably on older browsers.
-- The intake site MUST NOT leave obvious history traces.
-- Community guidance must address shared-device inspection.
-- Audio submissions may be safer than text for low-literacy users
-  who share a device.
+- **Checkpoint device inspection.** Documented at checkpoints,
+  roadways, and in some urban areas. Forced unlock is likely where
+  enforcement is active.
+- **House-to-house searches.** Documented during specific periods.
+- **Gendered household surveillance is extremely high.** Taliban
+  edicts formalize restrictions on women's movement and contact.
+  Household surveillance is compounded by state-level enforcement.
+  Women submitters face the highest risk in the target population.
+  ACSIP's panic button and no-persistent-state design reduce risk
+  but do not eliminate it.
+- **Language:** Dari and Pashto. Both RTL. See parent §3.4 for the
+  Pashto coverage risk; a submitter who reads Pashto but not Dari
+  may be unable to use the UI safely.
 
-## 4. Legal and coercive threats
+## 7. Deferrals to T1.10
 
-- **Taliban decrees** restrict women's education, movement, dress,
-  and access to media. Violations can result in physical
-  punishment, detention, or execution.
-- **Media restrictions** on journalists; foreign journalists
-  expelled or barred.
-- **Former government and security personnel** face targeted
-  reprisals.
-- **Ethnic and religious minorities** (Hazara, Sikhs, Hindus,
-  Christians, Sufis, Ahmadiyya) face systematic persecution.
-- **LGBTQ+ individuals** face capital punishment under Taliban
-  interpretation of sharia.
-- **No independent judiciary.** Legal recourse is effectively
-  absent.
+The following claims need NoH field knowledge:
 
-### Implications for ACSIP
-
-- Any submission that could identify the submitter to the Taliban
-  is life-threatening. NoH's operational security for submitters is
-  therefore the dominant concern, not protocol-level improvements.
-- The intake site MUST NOT require anything that could identify
-  the submitter (already guaranteed by ACSIP, but NoH must not
-  add out-of-band steps that undermine this).
-- Submitters should be told, clearly, that no communication
-  channel is fully safe in Afghanistan, and that ACSIP reduces
-  risk rather than eliminating it.
-
-## 5. Social threats
-
-- **Gender-based risk:** A woman submitting from a family home may
-  be discovered by a male relative. Audio is often safer than text
-  for such users.
-- **Community informants:** Local Taliban informants exist; even
-  offline behavior can be reported.
-- **Literacy:** adult literacy rates are low, especially among
-  women. Multimodal (voice) submission is not a nice-to-have; it is
-  the primary channel for many users.
-- **Language diversity:** Dari and Pashto are both widely spoken;
-  Hazaragi, Uzbek, Turkmen, Nuristani, and others also present.
-  MVP targets Dari; Pashto is a 1.1 consideration.
-
-### Implications for ACSIP
-
-- Voice-first UX for MVP. Text is secondary.
-- Dari translation is essential; Pashto deferred.
-- The panic button must be very visible; the exit path must be
-  fast.
-- Community education must be delivered through trusted local
-  networks, not just an online presence.
-
-## 6. Adversary capability assessment
-
-| Capability                | Present       | Notes                                                |
-| ------------------------- | ------------- | ---------------------------------------------------- |
-| DPI at national scale     | Unclear       | Less documented than Iran; capacity building ongoing |
-| SNI filtering             | Selective     | Ad hoc, targeted                                     |
-| TLS interception          | Unclear       | Not well-documented at scale                         |
-| Tor blocking              | Partial       | Capacity varies by ISP                               |
-| VPN blocking              | Partial       | Same                                                 |
-| DNS manipulation          | Yes           | Regional variation                                   |
-| Physical surveillance     | Yes, severe   | Dominant threat vector                               |
-| Device seizure            | Yes, frequent | Raids, checkpoints, borders                          |
-| SIM tracking              | Yes           | Registration required                                |
-| Cross-border interception | Yes           | Via Iran, Pakistan transit                           |
-
-## 7. Mitigations applied by ACSIP
-
-1. **Application-layer crypto** — even if traffic is intercepted, the
-   payload is sealed to the operator's key.
-2. **No server-side identifiers** — the intake server cannot link a
-   submission to a submitter (ADR-0004, ADR-0005).
-3. **Voice-first UX** — allows low-literacy users to submit safely
-   without typing (ADR-0015).
-4. **No local storage** — a seized device reveals little (ADR-0010).
-5. **Panic button** — fast exit in case of physical threat.
-6. **Domain disguise** — the site does not advertise its purpose
-   (operational, not protocol).
-
-## 8. What is not mitigated by ACSIP alone
-
-1. Physical surveillance by Taliban forces or informants.
-2. A submitter's family member discovering the submission.
-3. SIM registration linking a submission to a phone number (even
-   with ACSIP, the ISP knows which SIM was used and when).
-4. Cross-border interception by Iran or Pakistan (mitigated but not
-   eliminated by TLS + application-layer crypto).
-5. A compromised device.
-
-These are severe. NoH's community guidance MUST be honest that ACSIP
-is a tool, not a shield.
-
-## 9. Open questions for NoH review (T1.10)
-
-- What regions and populations inside Afghanistan is NoH prioritizing?
-- Is there a specific pattern of NoH submissions being intercepted,
-  that should reshape the threat model?
-- Does NoH have trusted intermediaries inside Afghanistan who can
-  relay submissions from high-risk submitters?
-- Is Dari translation and voice-first UX sufficient, or is Pashto
-  required for MVP (scope note: currently deferred to 1.1)?
-- What is NoH's protocol when a submitter reports Taliban
-  investigation post-submission?
-
-These questions shape the final v1.0 threat model at T1.10.
+- Current state of ISP-level filtering per provider.
+- Tor accessibility per region.
+- Current checkpoint and device-inspection patterns.
+- Risk to specific sub-populations (women, Hazara, religious
+  minorities, LGBTQ+ individuals, former government employees).
+- Legal warning language that NoH has used operationally.
+- Whether Pashto is a launch requirement (tracked in HANDOFF §5).
+- Whether in-country partners are implicated and need their own
+  analysis.

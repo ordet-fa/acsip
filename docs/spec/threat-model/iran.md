@@ -1,194 +1,116 @@
 # Threat Model — Iran
 
-**Status:** v0.1 (to be finalized at T1.10)
-**Parent:** `threat-model.md`
-**Last reviewed:** 2026-12-02
-**Reviewer:** Developer team (NoH review pending)
+**Status:** v0.1 (drafted; to be finalized at T1.10)
+**Date:** 2026-12-06
+**Parent:** `../threat-model.md` §8
+**Confidence:** High on network and ISP patterns; medium on specific
+2025–2026 event-level activity; T1.10 defers to NoH field knowledge.
 
-## 1. Context
+## 1. Why Iran is in scope
 
-The Islamic Republic of Iran operates one of the most extensive
-internet censorship and surveillance regimes in the world. The
-regime's interest in ACSIP submitters is not abstract: journalists,
-women's rights activists, ethnic and religious minorities, LGBTQ+
-individuals, labor organizers, and family members of dissidents are
-routinely targeted.
+NoH serves submitters inside Iran who face surveillance, political
+violence, gender-based persecution, and statelessness risk. The
+Iranian state's surveillance apparatus is mature, centralized, and
+has been documented by outside researchers across multiple
+administrations. Threat model assumes worst-case capability: nation-
+state adversary with domestic infrastructure control.
 
-## 2. Network-layer threats
+## 2. Network topology and ISP landscape
 
-### 2.1 Filtering and blocking
+**Centralized infrastructure.** Iran's network is centralized under
+the National Information Network (NIN), with the Telecommunications
+Infrastructure Company (TIC) owning most inter-provider transit.
+Centralization enables systematic filtering and interception at a
+small number of points.
 
-- **Deep Packet Inspection (DPI)** is deployed at national scale.
-  HTTPS to unblocked domains is generally allowed; SNI to blocked
-  domains is dropped or reset.
-- **Domain filtering** at the DNS and SNI levels. Domains can be
-  blocked within hours of being reported by the state.
-- **Protocol-specific blocking:** Tor, most VPN protocols, WireGuard
-  in its default form, and many circumvention tools are blocked or
-  actively probed.
-- **Application blocking:** Telegram, WhatsApp (intermittent),
-  Instagram, Facebook, Twitter/X, and many others are filtered.
-  Domestic replacements (Eitaa, Rubika, Soroush, Bale) are state-
-  monitored by design.
+**Deep packet inspection at scale.** DPI is deployed at the national
+level and can be reconfigured for protocol-level blocking. SNI-based
+filtering is documented as systematic. Encrypted Client Hello (ECH),
+where available, evades SNI inspection — but browser support on
+mobile is uneven and ECH depends on the CDN.
 
-### 2.2 Interception
+**TLS interception.** Iranian ISPs have historically served forged
+certificates (publicly documented pattern; DigiNotar in 2011; ongoing
+detections by certificate transparency monitors). HSTS preload is
+mandatory for the intake server; the client MUST NOT be reachable
+over HTTP.
 
-- **TLS interception** has been observed at some ISPs, using forged
-  certificates. Browsers reject these by default; HSTS with preload
-  is a partial mitigation.
-- **BGP hijacking** of specific ranges has been observed during
-  politically sensitive periods.
-- **DNS manipulation** at national resolvers is common; private DNS
-  is itself filtered in some networks.
+**Mobile carriers.** MCI (Hamrah-e Aval) and Irancell are state-
+influenced. SIM registration is tied to national ID. Carrier-level
+DPI is common. Mobile numbers are effectively not anonymous — a
+submitter's phone number is a strong correlator even when the payload
+is encrypted.
 
-### 2.3 Mobile networks
+**Internet shutdowns.** Documented national shutdowns during 2019
+and 2022 unrest. Shutdowns are typically near-total mobile data, with
+partial landline. ACSIP cannot function under total shutdown; this is
+an accepted limitation and a trigger for NoH's operational response
+(not a protocol concern).
 
-- **SIM registration** requires biometric verification, tying every
-  SIM to a national ID. Anonymity at the SIM level is not possible
-  in Iran.
-- **Mobile ISPs** (MCI, Irancell, Rightel) are closely monitored;
-  Irancell has IRGC-linked ownership.
-- **Mobile network metadata** (cell tower location, call records)
-  is retained and accessible to security services.
+## 3. Tor accessibility
 
-### 2.4 Shutdowns
+**Blocked at network level.** Tor is systematically blocked. Bridges
+(obfs4, Snowflake, meek) are required. Obtaining a bridge address
+requires either a circumvention-tool bootstrapping channel or
+out-of-band distribution — a nontrivial step for low-literacy users.
 
-- Nationwide shutdowns occurred during the 2019 protests and 2022
-  Mahsa Amini protests. Shutdowns are total (all networks) or
-  selective (mobile data only, or specific regions).
-- During shutdowns, only the National Information Network (NIN /
-  "SHOMA") remains reachable. NIN sites are not accessible from
-  outside Iran.
+**Recommendation.** ACSIP does not require Tor. Submitters for whom
+network-level correlation is a risk SHOULD use Tor with bridges,
+distributed via NoH's community education channels. The specific
+distribution method is a T1.10 / T7.6 operational question.
 
-### 2.5 Implications for ACSIP
+## 4. Legal framework
 
-- The intake site MUST be reachable over HTTPS on a domain that
-  does not itself signal "whistleblowing" (SNI filter risk, and
-  device-history risk).
-- The intake site SHOULD be reachable without Tor, but submitters
-  SHOULD be advised to use Tor for high-risk submissions.
-- During a shutdown, the site is unreachable from inside Iran. NoH
-  must operate on the assumption that submissions stop during
-  shutdowns.
+- **Computer Crimes Law (2009):** broad provisions on "crimes against
+  public morality" and "state security" that have been used to
+  prosecute online activity.
+- **Foreign-agent and "enemy media" laws:** recent legislation that
+  criminalizes contact with designated foreign organizations.
+- **Apostasy and blasphemy law:** relevant for some submitter content
+  (religious or gender-related testimonies).
+- **Digital rights**: documented arrests of citizens for online
+  speech.
 
-## 3. Device-level threats
+Submitting may itself be criminalized for some submitters.
+In-country legal warnings are mandatory (§3.3 of the parent doc);
+the specific warning text is a T2.7 / T7.6 decision.
 
-- **Physical device seizure** at borders, checkpoints, or during
-  home raids. Devices are examined for communication apps, VPNs,
-  and incriminating content.
-- **Shared family devices** are common, especially among low-income
-  and rural populations.
-- **Compromised devices** via state-linked mobile apps (the
-  "Domestic Apps" ecosystem is required for banking, etc.) and
-  occasional spyware campaigns (e.g., FinFisher / FinSpy has been
-  documented against Iranian activists).
-- **Border control searches** of phones for outgoing Iranians
-  and returning diaspora.
+## 5. Adversary specifics
 
-### Implications for ACSIP
+- **IRGC (Islamic Revolutionary Guard Corps) Intelligence
+  Organization** and **MOIS (Ministry of Intelligence and Security)**
+  are the primary state intelligence adversaries. Capabilities:
+  network DPI, endpoint compromise (mobile implants), legal coercion
+  of domestic persons, physical enforcement.
+- **Domestic ISPs (MCI, Irancell, Shatel, etc.)** are compelled to
+  provide intercept points and metadata on request. Assume the
+  submitter's ISP is a cooperating party.
+- **Basij and law-enforcement** operate checkpoints and conduct
+  device inspections at protests and during travel.
+- **State-aligned media and informants** operate in social networks;
+  social-engineering against NoH staff is a real threat (see parent
+  §3.4).
 
-- The panic button is a first-class feature, not a nicety.
-- No local storage of any kind (ADR-0010).
-- Community guidance MUST include: use a device you can wipe,
-  use incognito, close the browser immediately after submission.
+## 6. Physical and social
 
-## 4. Legal and coercive threats
+- **Checkpoint device inspection** is documented at protests and
+  during heightened security. Forced unlock is possible. ACSIP
+  cannot defend against this; see parent §6.
+- **Gendered household surveillance** is heightened. Women and girls
+  face device inspection by family members, coerced disclosure of
+  contacts, and social consequences for contact with outside
+  organizations. The panic button and no-persistent-state design are
+  the relevant mitigations (T2.4).
+- **Language:** Persian. RTL UI required.
 
-- **Computer Crimes Law (2009)** criminalizes a broad range of
-  online activity. Broadly worded provisions include "spreading
-  corruption" and "acting against national security."
-- **Cyber Police (FATA)** and the IRGC's Cyber Command conduct
-  investigations, often with broad latitude.
-- **Family members as leverage.** A submitter's family in Iran may
-  be pressured if the submitter is identified abroad. This is a
-  documented pattern.
-- **Forced confessions** and televised "confessions" of detained
-  activists have been used as deterrence.
-- **Exit bans** prevent journalists, activists, and academics from
-  leaving; submissions made from inside Iran may be tied to an
-  individual who is later detained.
+## 7. Deferrals to T1.10
 
-### Implications for ACSIP
+The following claims need NoH field knowledge to validate or refine:
 
-- NoH should assume that any submission could be linked by the
-  state to an individual through non-ACSIP means (physical
-  observation, family pressure, later investigation). ACSIP removes
-  the digital signature; it does not remove the operational risk.
-- The threat model for NoH's own operators includes Iran-linked
-  pressure on family members living in Iran.
-
-## 5. Social threats
-
-- **Stigma** of visiting reporting sites; family members may see
-  the URL in browser history.
-- **Censorship circumvention** (VPNs, Tor) is itself criminalized;
-  even a submitter who uses Tor risks prosecution for "using
-  illegal circumvention tools."
-- **Low literacy and language barriers** among the target
-  population, especially rural and elderly.
-
-### Implications for ACSIP
-
-- Domain disguise: the site should be plausible as something else.
-- No prominent "whistleblower" branding on the entry page.
-- RTL, Vazirmatn, Persian digit formatting (ADR-0015).
-- Community guidance must include realistic risk framing, not
-  false confidence.
-
-## 6. Adversary capability assessment
-
-| Capability               | Present          | Notes                                                    |
-| ------------------------ | ---------------- | -------------------------------------------------------- |
-| DPI at national scale    | Yes              | Ongoing; updated periodically                            |
-| SNI filtering            | Yes              | Adaptive                                                 |
-| TLS interception         | Yes, selectively | Forged certs observed                                    |
-| Tor blocking             | Yes              | Bridges needed; obfs4/meek/snowflake work intermittently |
-| VPN blocking             | Yes              | Protocol fingerprinting                                  |
-| DNS manipulation         | Yes              | National resolvers                                       |
-| Physical surveillance    | Yes              | Disproportionate against activists                       |
-| Device seizure at border | Yes              | Documented                                               |
-| Spyware campaigns        | Yes              | Targeted                                                 |
-| Family pressure          | Yes              | Documented pattern                                       |
-| Exit bans                | Yes              | Journalists, activists                                   |
-
-## 7. Mitigations applied by ACSIP
-
-1. **No SNI-based detection trigger** — domain disguise (operational,
-   not protocol).
-2. **No plaintext on the wire** — application-layer crypto on top of
-   TLS 1.3.
-3. **No server-side identifiers** — seizure of the intake server
-   yields nothing (ADR-0004, ADR-0005).
-4. **No local state on the submitter device** — panic button clears,
-   nothing persists (ADR-0010).
-5. **No PII in the payload if the submitter chooses not to include
-   it** — the scrubber removes image metadata (T2.3); the UI must
-   warn against typing their own name/phone.
-6. **Air-gapped review** — the operator's decryption is physically
-   isolated (ADR-0006).
-
-## 8. What is not mitigated by ACSIP alone
-
-1. A submitter under active physical surveillance.
-2. A submitter whose device is already compromised.
-3. A submitter identified through a later investigation that is
-   unrelated to their submission.
-4. Family pressure applied to a submitter or to an operator.
-5. Compelled decryption of the operator's YubiKey.
-
-These are operationally real risks. NoH's community guidance MUST
-address them honestly, not present ACSIP as a complete defense.
-
-## 9. Open questions for NoH review (T1.10)
-
-- Which regions and populations are highest priority for NoH?
-- Is the operational need concentrated in Persian (inside Iran),
-  Dari (Afghanistan), or both?
-- Are there specific state campaigns against NoH submitters that
-  should update this threat model?
-- What does NoH do when a submitter reports a security incident
-  that may indicate a mitigation failed?
-- Does NoH have a legal team that can advise submitters who are
-  later detained?
-
-These questions shape the final v1.0 threat model at T1.10.
+- Currency of ISP-level filtering behavior (specific domains blocked
+  as of 2026–2027).
+- Current bridge distribution channels that remain reliable.
+- Community-network patterns for out-of-band warnings.
+- Legal warning language that NoH has used operationally.
+- Whether any in-country partners are implicated in the threat model
+  and need their own analysis.
