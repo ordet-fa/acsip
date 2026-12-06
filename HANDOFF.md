@@ -224,6 +224,14 @@ Still open:
 - [ ] **Rust 1.100 pin review.** Per ADR-0019 review trigger: at each
       phase boundary, and on any `Cargo.lock` crate whose declared
       MSRV is above ours.
+- [ ] **GPL/MIT dependency separation enforcement.** T1.1 Notes
+      required `cargo tree` verification that the GPL-3.0 CLI does
+      not link or import any MIT module. Trivially satisfied today
+      (CLI crates are stubs). Becomes load-bearing at T4.1 when
+      `airgap-core` gains real dependencies. **Resolution trigger:
+      T4.1 kickoff** — add a CI step that fails if `cargo tree -p
+      airgap-cli` or `-p airgap-tui` reaches any MIT-licensed
+      workspace crate. ADR-0007 is the policy reference.
 
 ## 6. Next Action
 
