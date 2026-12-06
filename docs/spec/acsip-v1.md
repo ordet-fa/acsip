@@ -2,6 +2,7 @@
 
 **Status:** Normative specification, v1.0.0
 **Date:** 2026-12-02
+**Last amended:** 2026-12-06 (T1.3 — four corrections; see §14)
 **Not audited:** This protocol has not undergone external cryptographic
 audit. See ADR-0008 and `audit-prep.md`. Use at your own risk.
 
@@ -35,17 +36,17 @@ RFC 2119.
 
 ## 2. Terminology
 
-| Term                  | Definition                                                       |
-| --------------------- | ---------------------------------------------------------------- |
-| **Submitter**         | The individual submitting a payload via a browser                |
-| **Operator**          | The individual who decrypts, reviews, and redacts submissions    |
-| **Intake server**     | The public-facing stateless HTTP server that accepts submissions |
+| Term | Definition |
+| ---- | ---------- |
+| **Submitter** | The individual submitting a payload via a browser |
+| **Operator** | The individual who decrypts, reviews, and redacts submissions |
+| **Intake server** | The public-facing stateless HTTPS-only server that accepts submissions |
 | **Transport machine** | The operator's WireGuard-connected workstation (not the air-gap) |
-| **Air-gap**           | The isolated review machine with no network interfaces           |
-| **Publisher**         | The machine that serves redacted summaries                       |
-| **Envelope**          | The `.bin` file: header + `C_key` + `C_payload`                  |
-| **Payload**           | The plaintext the submitter wishes to submit                     |
-| **Recipient key**     | The operator's X25519 public key, hosted on the intake server    |
+| **Air-gap** | The isolated review machine with no network interfaces |
+| **Publisher** | The machine that serves redacted summaries |
+| **Envelope** | The `.bin` file: header + `C_key` + `C_payload` |
+| **Payload** | The plaintext the submitter wishes to submit |
+| **Recipient key** | The operator's X25519 public key, hosted on the intake server |
 
 ## 3. Roles and trust boundaries
 
@@ -167,7 +168,7 @@ A conformant intake server MUST:
 6. Write the envelope to cold storage at a UUID-named path (ADR-0014).
 7. Return `200 OK` with an empty body (see §7).
 8. Log only `{request_id, method, path, status, duration_ms,
-error_code?}`.
+   error_code?}`.
 9. Write nothing to `/tmp` or any system cache (ADR-0004).
 
 A conformant intake server MUST NOT:
@@ -214,10 +215,18 @@ A conformant ACSIP deployment provides:
 
 1. **Zero-knowledge at rest:** The intake server cannot decrypt any
    submission it stores.
-2. **Zero-metadata persistence:** The intake server does not persist
-   any network or device identifier, at any layer.
-3. **Forward secrecy:** Each submission uses a fresh ephemeral key;
-   compromise of one submission's keys does not compromise others.
+2. **Application-layer zero-metadata persistence:** The intake server
+   does not persist any network or device identifier at the
+   application layer. Network-layer and TLS-termination-layer IP
+   metadata exists; its persistence is the hosting provider's policy,
+   outside the protocol's guarantee. See `threat-model.md` §5.
+3. **Per-submission key isolation:** Each submission uses a fresh
+   symmetric key `K_sym`. Compromise of one submission's `K_sym` does
+   not compromise any other. Note: the recipient's long-lived private
+   key (on the YubiKey) decrypts all envelopes sealed to its public
+   key; this bounds the forward-secrecy property relative to
+   compromise of the operator's long-term key. See `crypto.md` §1 and
+   `threat-model.md` §5.
 4. **Denial-of-possession:** Seizure of the intake server yields only
    ciphertext and request-method/path logs.
 5. **Client-side metadata stripping:** For images, device and location
@@ -257,9 +266,10 @@ part of the protocol's security claims.
 ## 10. Versioning
 
 - Format version is signaled in the envelope header (byte offset 4).
-- v1.0 readers MUST reject any envelope with version != 0x01.
-- v1.x readers MUST accept 0x01 and MAY accept 0x02 if the extension
-  is specified in a superseding spec.
+- A v1.0 reader MUST reject any envelope with format version != 0x01
+  with `UnsupportedVersion`.
+- A v1.x reader (major version 1) MUST accept envelopes with format
+  version 0x01 and MAY accept 0x02 if a superseding spec defines it.
 - Reserved header bytes MUST be zero in v1.0. Any use of them is a
   v1.1 decision, not free-form.
 
@@ -305,3 +315,28 @@ carries residual risk that would have been reduced by a paid audit.
 - ADR-0016 — key rotation
 - ADR-0017 — CSP and SRI
 - ADR-0018 — reproducible builds
+
+## 14. Amendment log
+
+- **2026-12-02** — Initial v1.0.0.
+- **2026-12-06** — Amended per T1.3:
+  - **§2** — `Intake server` definition: `HTTP server` →
+    `HTTPS-only server`, consistent with §6.3 requirement to
+    terminate TLS 1.3 only.
+  - **§8.2** — Qualified the zero-metadata claim. The prior text
+    (`does not persist any network or device identifier, at any
+    layer`) overclaimed: network-layer and TLS-termination-layer
+    IP metadata exists outside the application's control. Corrected
+    to `application-layer zero-metadata persistence` with an
+    explicit scope note.
+  - **§8.3** — Reworded `Forward secrecy` to `Per-submission key
+    isolation`. The prior claim (`compromise of the recipient's
+    private key after the fact does not decrypt old submissions`)
+    was factually incorrect: `C_key` carries the ephemeral *public*
+    key, so the recipient's long-lived private key decrypts any
+    stored envelope. No construction change; only the claimed
+    property corrected. See `crypto.md` §1 and `threat-model.md` §5.
+  - **§10** — Clarified format-version acceptance. The prior text
+    made 0x01 a `v1.x` value, leaving the reader's obligations
+    ambiguous. Corrected to distinguish v1.0 reader (rejects !=
+    0x01) from v1.x reader (accepts 0x01, MAY accept 0x02).

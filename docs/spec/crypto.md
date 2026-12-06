@@ -1,6 +1,7 @@
 # ACSIP Cryptography — Normative Construction
 
 **Status:** Normative, v1.0
+**Last amended:** 2026-12-06 (T1.3 — §1 correction; see §9)
 **Implements:** ADR-0003
 **Primitives:** X25519, XChaCha20-Poly1305, BLAKE2b (via libsodium)
 
@@ -13,11 +14,17 @@ the payload with that symmetric key.
 
 The construction has three properties that matter here:
 
-1. **Forward secrecy per submission.** Each submission uses a fresh
-   ephemeral X25519 keypair. Compromise of the recipient's private
-   key after the fact does not decrypt old submissions, because the
-   ephemeral private key is gone. (Compromise _during_ a submission
-   does allow decryption of that submission.)
+1. **Per-submission symmetric key isolation.** Each submission uses
+   a fresh symmetric key `K_sym`, sealed to the recipient under
+   `crypto_box_seal`. Compromise of one submission's `K_sym` does not
+   compromise any other. **Note on terminology:** this is *not*
+   forward secrecy in the ratcheted sense. `C_key` carries the
+   ephemeral *public* key (32 bytes at offset 0 of `C_key`), so
+   compromise of the recipient's long-lived private key allows
+   re-derivation of the shared secret for every stored envelope. The
+   recipient's long-lived key is the trust anchor and must be
+   protected accordingly (YubiKey, ADR-0006). See `threat-model.md`
+   §5.
 2. **Nonce safety.** XChaCha20-Poly1305 has a 24-byte nonce, so
    random nonces are safe (collision probability is negligible below
    2^96 messages per key; we use one key per submission).
@@ -31,7 +38,7 @@ The construction has three properties that matter here:
   the libsodium documentation (not an IETF RFC; libsodium's
   `crypto_aead_xchacha20poly1305_ietf` construction).
 - **BLAKE2b** — used internally by libsodium's sealed box construction
-  to derive the symmetric key from the shared secret.
+  to derive the nonce, not the key. See §3 step 3.
 
 No other primitives are used. No hash of the plaintext is computed
 (integrity is provided by AEAD tag only).
@@ -70,9 +77,11 @@ C_payload = nonce || aead_out
 `additional_data` is empty in v1.0. A v1.x extension MAY bind
 metadata into the AD; v1.0 readers MUST use empty AD.
 
-### Step 3 — Seal K_sym
+### Step 3 — Seal `K_sym`
 
+```
 C_key = crypto_box_seal(K_sym, K_pub)
+```
 
 `crypto_box_seal` is libsodium's one-shot sealed box
 (`crypto_box_curve25519xchacha20poly1305_seal`). Internally:
@@ -122,7 +131,7 @@ K_sym = crypto_box_seal_open(C_key, K_pub, K_priv)
 ```
 
 Internally: extract `epk` from `C_key[0..32]`, derive `K_seal` from
-`X25519(K_priv, epk)` and `BLAKE2b`, decrypt `C_key[32..80]`.
+`X25519(K_priv, epk)` and `HChaCha20`, decrypt `C_key[32..80]`.
 
 Failure (tampered `C_key`, wrong key) MUST return `DecryptError` and
 MUST NOT return partial output.
@@ -198,6 +207,14 @@ attack surface.
 
 - **Sender authentication.** The submitter is anonymous by design.
   Any authentication would deanonymize.
+- **Forward secrecy relative to recipient key compromise.** `C_key`
+  carries the ephemeral *public* key (32 bytes at offset 0 of
+  `C_key`); the recipient's long-lived private key is sufficient to
+  re-derive the shared secret for every stored envelope. Compromise
+  of the recipient's long-lived key after the fact decrypts all past
+  submissions. What the construction *does* provide is per-submission
+  symmetric key isolation (see §1 point 1): compromise of one
+  submission's `K_sym` does not compromise others.
 - **Replay protection.** A captured envelope can be replayed at the
   intake server; the server accepts it as a new submission. That is
   a DoS consideration (T3.5), not an integrity consideration. The
@@ -219,3 +236,25 @@ KATs is a spec change, not a bug fix.
 Any change to the primitives, the order of operations, or the empty
 AD in v1.0 is a new format version. v1.0 implementations MUST NOT
 silently accept a v1.x construction.
+
+## 9. Amendment log
+
+- **2026-12-06** — §1 point 1 corrected. The prior text claimed
+  forward secrecy per submission on the basis that "compromise of the
+  recipient's private key after the fact does not decrypt old
+  submissions, because the ephemeral private key is gone." That is
+  factually incorrect: `C_key` carries the ephemeral *public* key,
+  and the recipient's long-lived private key re-derives the shared
+  secret for any stored envelope. The corrected property is
+  *per-submission symmetric key isolation*. No construction change;
+  only the claimed property corrected. §6 gained an explicit bullet
+  for "Forward secrecy relative to recipient key compromise" to
+  record the limitation positively rather than only as a
+  counter-claim. See `threat-model.md` §5 and `acsip-v1.md` §8.3.
+
+- **2026-12-06 (earlier)** — §3 step 3 corrected. Prior text described
+  the sealed-box derivation as `K_seal = BLAKE2b(S || epk || K_pub)`
+  with no mention of HChaCha20. Actual libsodium construction is
+  `nonce = BLAKE2b(epk || K_pub)[:24]` and
+  `K_seal = HChaCha20(zero_nonce, X25519(esk, K_pub))`. No
+  construction change; text fix only.
