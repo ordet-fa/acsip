@@ -44,6 +44,7 @@ jobs:
           [ -f pnpm-lock.yaml ] || missing="$missing pnpm-lock.yaml"
           [ -f apps/stateless-intake-fastapi/uv.lock ] || missing="$missing apps/stateless-intake-fastapi/uv.lock"
           [ -f Cargo.lock ] || missing="$missing Cargo.lock"
+          [ -f scripts/verify-kats/Cargo.lock ] || missing="$missing scripts/verify-kats/Cargo.lock"
           [ -f packages/react-zero-knowledge-intake/package.json ] || missing="$missing packages/react-zero-knowledge-intake/package.json"
           if [ -n "$missing" ]; then
             echo "::error::Missing required files:$missing"
@@ -150,7 +151,7 @@ jobs:
         with:
           workspaces: ". -> target"
 
-      # libsodium is required by airgap-core
+      # libsodium is required by airgap-core and verify-kats
       - name: Install libsodium
         run: sudo apt-get update && sudo apt-get install -y libsodium-dev
 
@@ -162,6 +163,15 @@ jobs:
 
       - name: Test
         run: cargo test --workspace --locked
+
+      # Verifier is a detached workspace — fmt/clippy must run from its dir.
+      - name: Verify KATs — fmt (T1.4)
+        working-directory: scripts/verify-kats
+        run: cargo fmt --all --check
+
+      - name: Verify KATs — clippy (T1.4)
+        working-directory: scripts/verify-kats
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Verify .bin KATs (T1.2)
         run: cargo run --locked --release --manifest-path scripts/verify-kats/Cargo.toml
