@@ -1,8 +1,16 @@
 # Documentation site.
 #
 # Design notes:
-#   - Builds on every PR touching docs/ and on main.
-#   - Deploys to GitHub Pages on main via the official Pages action.
+#   - Runs on every PR and on push to main.
+#   - PR runs: checkout + change detection + (conditionally) build.
+#     The build step is skipped when no docs/ files changed, but the
+#     JOB always runs so `Docs / build` is a valid required check on
+#     every PR.
+#   - Push to main runs: checkout + change detection + build + deploy.
+#     Deploy is skipped when no docs/ files changed, so non-doc
+#     commits to main don't redeploy the site.
+#   - Job name is lowercase `build` (not `Build docs`) so branch
+#     protection's `Docs / build` context matches the actual check.
 #   - Requires repo settings: Settings → Pages → Source: GitHub Actions.
 #   - Preflight check skips gracefully if mkdocs.yml does not yet
 #     exist (T1.6 adds it).
@@ -12,14 +20,8 @@ name: Docs
 on:
   push:
     branches: [main]
-    paths:
-      - "docs/**"
-      - ".github/workflows/docs.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "docs/**"
-      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 concurrency:
@@ -33,39 +35,62 @@ permissions:
 
 jobs:
   build:
-    name: Build docs
+    name: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      config_present: ${{ steps.check.outputs.config_present }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check for mkdocs config
+        with:
+          fetch-depth: 2
+
+      - name: Check for docs changes and mkdocs config
         id: check
         run: |
+          changed=false
+          config_present=false
           if [ -f docs/mkdocs.yml ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::docs/mkdocs.yml not found (T1.6). Skipping build."
+            config_present=true
           fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+            git fetch --no-tags origin "${{ github.base_ref }}"
+            if git diff --name-only "$base"...HEAD | grep -qE '^docs/|^\.github/workflows/docs\.yml$'; then
+              changed=true
+            fi
+          else
+            if git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^docs/|^\.github/workflows/docs\.yml$'; then
+              changed=true
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "config_present=$config_present" >> "$GITHUB_OUTPUT"
+          echo "docs changed: $changed; config present: $config_present"
+
       - uses: actions/setup-python@v5
-        if: steps.check.outputs.exists == 'true'
+        if: steps.check.outputs.changed == 'true' && steps.check.outputs.config_present == 'true'
         with:
           python-version: "3.12"
+
       - name: Install mkdocs
-        if: steps.check.outputs.exists == 'true'
+        if: steps.check.outputs.changed == 'true' && steps.check.outputs.config_present == 'true'
         run: pip install mkdocs-material mike
+
       - name: Build
-        if: steps.check.outputs.exists == 'true'
+        if: steps.check.outputs.changed == 'true' && steps.check.outputs.config_present == 'true'
         run: mkdocs build --strict -f docs/mkdocs.yml
+
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' && steps.check.outputs.exists == 'true'
+        if: github.ref == 'refs/heads/main' && steps.check.outputs.changed == 'true' && steps.check.outputs.config_present == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
-    name: Deploy docs
-    if: github.ref == 'refs/heads/main'
+    name: deploy
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.changed == 'true' && needs.build.outputs.config_present == 'true'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5

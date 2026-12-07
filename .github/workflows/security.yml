@@ -3,8 +3,9 @@
 # Design notes:
 #   - All tools are pinned by version or action-major. Dependabot
 #     updates the pins.
-#   - Non-blocking on missing tools (pre-scaffold), blocking on
-#     actual findings.
+#   - Blocking on actual findings. `security-gate` is the required
+#     check; individual jobs are not required directly so new jobs
+#     can be added without updating branch protection.
 #   - Semgrep uses the public registry ruleset. Do not add
 #     authenticated rulesets without an ADR — the target threat
 #     model includes supply-chain attackers on the CI pipeline.
@@ -142,10 +143,39 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         if: steps.check.outputs.ok == 'true'
         with:
-          toolchain: "1.83.0"
+          toolchain: "1.100.0"
       - name: Install cargo-audit
         if: steps.check.outputs.ok == 'true'
         run: cargo install cargo-audit --locked
       - name: Run cargo-audit
         if: steps.check.outputs.ok == 'true'
         run: cargo audit --deny warnings
+
+  security-gate:
+    name: Security Gate
+    needs: [gitleaks, osv-scanner, semgrep, trivy, cargo-audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: always()
+    steps:
+      - name: Verify all security checks passed
+        run: |
+          fail=0
+          for pair in \
+            "gitleaks:${{ needs.gitleaks.result }}" \
+            "osv-scanner:${{ needs['osv-scanner'].result }}" \
+            "semgrep:${{ needs.semgrep.result }}" \
+            "trivy:${{ needs.trivy.result }}" \
+            "cargo-audit:${{ needs['cargo-audit'].result }}"; do
+            job="${pair%%:*}"
+            result="${pair#*:}"
+            if [ "$result" != "success" ]; then
+              echo "::error::Security job '$job' result: $result"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Security gate failed"
+            exit 1
+          fi
+          echo "✓ All security checks passed"
