@@ -112,7 +112,10 @@ fn process_one(path: &Path, seed: bool) -> Result<(), String> {
     let reserved = hex_any(&v, "reserved_hex")?;
 
     if reserved.len() != 26 {
-        return Err(format!("{name}: reserved_hex must be 26 bytes, got {}", reserved.len()));
+        return Err(format!(
+            "{name}: reserved_hex must be 26 bytes, got {}",
+            reserved.len()
+        ));
     }
     if version != 1 {
         return Err(format!("{name}: version must be 1, got {version}"));
@@ -128,25 +131,50 @@ fn process_one(path: &Path, seed: bool) -> Result<(), String> {
     let ephemeral_pk = scalarmult_base(&ephemeral_sk);
 
     check_or_seed(
-        &mut v, "recipient_pk_hex", &recipient_pk, seed,
-        |want, got| format!("{name}: recipient_pk_hex mismatch\n  computed={}\n  stored  ={}", hex::encode(got), hex::encode(want)),
+        &mut v,
+        "recipient_pk_hex",
+        &recipient_pk,
+        seed,
+        |want, got| {
+            format!(
+                "{name}: recipient_pk_hex mismatch\n  computed={}\n  stored  ={}",
+                hex::encode(got),
+                hex::encode(want)
+            )
+        },
     )?;
 
     if v.get("ephemeral_pk_hex").is_some() {
         check_or_seed(
-            &mut v, "ephemeral_pk_hex", &ephemeral_pk, seed,
-            |want, got| format!("{name}: ephemeral_pk_hex mismatch\n  computed={}\n  stored  ={}", hex::encode(got), hex::encode(want)),
+            &mut v,
+            "ephemeral_pk_hex",
+            &ephemeral_pk,
+            seed,
+            |want, got| {
+                format!(
+                    "{name}: ephemeral_pk_hex mismatch\n  computed={}\n  stored  ={}",
+                    hex::encode(got),
+                    hex::encode(want)
+                )
+            },
         )?;
     }
 
     let envelope = build_envelope(
-        &ephemeral_sk, &recipient_pk, &ksym, &payload_nonce,
-        &plaintext, timestamp, version, flags,
+        &ephemeral_sk,
+        &recipient_pk,
+        &ksym,
+        &payload_nonce,
+        &plaintext,
+        timestamp,
+        version,
+        flags,
     );
 
     match v.get("envelope_hex").and_then(Value::as_str) {
         Some(s) => {
-            let stored = hex::decode(s).map_err(|e| format!("{name}: envelope_hex invalid hex: {e}"))?;
+            let stored =
+                hex::decode(s).map_err(|e| format!("{name}: envelope_hex invalid hex: {e}"))?;
             if stored != envelope {
                 return Err(diff_envelope(&name, &stored, &envelope));
             }
@@ -172,7 +200,14 @@ fn process_one(path: &Path, seed: bool) -> Result<(), String> {
             return Err(format!("{name}: expected_parse is null; run with --seed"));
         }
     } else {
-        check_expected_parse(&name, &v["expected_parse"], &plaintext, timestamp, version, flags)?;
+        check_expected_parse(
+            &name,
+            &v["expected_parse"],
+            &plaintext,
+            timestamp,
+            version,
+            flags,
+        )?;
     }
 
     if seed {
@@ -190,40 +225,66 @@ fn check_expected_parse(
     version: u64,
     flags: u64,
 ) -> Result<(), String> {
-    let want_n_key = ep.get("n_key").and_then(Value::as_u64)
+    let want_n_key = ep
+        .get("n_key")
+        .and_then(Value::as_u64)
         .ok_or_else(|| format!("{name}: expected_parse.n_key missing"))?;
     if want_n_key != 80 {
-        return Err(format!("{name}: expected_parse.n_key must be 80, got {want_n_key}"));
+        return Err(format!(
+            "{name}: expected_parse.n_key must be 80, got {want_n_key}"
+        ));
     }
     let n_payload = (24 + plaintext.len() + 16) as u64;
     let want = ep.get("n_payload").and_then(Value::as_u64).unwrap_or(0);
     if want != n_payload {
-        return Err(format!("{name}: expected_parse.n_payload want {n_payload}, got {want}"));
+        return Err(format!(
+            "{name}: expected_parse.n_payload want {n_payload}, got {want}"
+        ));
     }
     let want = ep.get("plaintext_len").and_then(Value::as_u64).unwrap_or(0);
     if want != plaintext.len() as u64 {
-        return Err(format!("{name}: expected_parse.plaintext_len want {}, got {want}", plaintext.len()));
+        return Err(format!(
+            "{name}: expected_parse.plaintext_len want {}, got {want}",
+            plaintext.len()
+        ));
     }
     let want = ep.get("timestamp").and_then(Value::as_u64).unwrap_or(0);
     if want != timestamp {
-        return Err(format!("{name}: expected_parse.timestamp want {timestamp}, got {want}"));
+        return Err(format!(
+            "{name}: expected_parse.timestamp want {timestamp}, got {want}"
+        ));
     }
     let want = ep.get("version").and_then(Value::as_u64).unwrap_or(0);
     if want != version {
-        return Err(format!("{name}: expected_parse.version want {version}, got {want}"));
+        return Err(format!(
+            "{name}: expected_parse.version want {version}, got {want}"
+        ));
     }
     let want = ep.get("flags").and_then(Value::as_u64).unwrap_or(0);
     if want != flags {
-        return Err(format!("{name}: expected_parse.flags want {flags}, got {want}"));
+        return Err(format!(
+            "{name}: expected_parse.flags want {flags}, got {want}"
+        ));
     }
-    let want = ep.get("reserved_must_be_zero").and_then(Value::as_bool).unwrap_or(false);
+    let want = ep
+        .get("reserved_must_be_zero")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     if !want {
-        return Err(format!("{name}: expected_parse.reserved_must_be_zero must be true"));
+        return Err(format!(
+            "{name}: expected_parse.reserved_must_be_zero must be true"
+        ));
     }
     Ok(())
 }
 
-fn check_or_seed<F>(v: &mut Value, key: &str, computed: &[u8; 32], seed: bool, mk_err: F) -> Result<(), String>
+fn check_or_seed<F>(
+    v: &mut Value,
+    key: &str,
+    computed: &[u8; 32],
+    seed: bool,
+    mk_err: F,
+) -> Result<(), String>
 where
     F: FnOnce(&[u8], &[u8]) -> String,
 {
@@ -256,7 +317,9 @@ fn build_envelope(
     let mut s = [0u8; 32];
     unsafe {
         libsodium_sys::crypto_scalarmult_curve25519(
-            s.as_mut_ptr(), ephemeral_sk.as_ptr(), recipient_pk.as_ptr(),
+            s.as_mut_ptr(),
+            ephemeral_sk.as_ptr(),
+            recipient_pk.as_ptr(),
         );
     }
 
@@ -264,7 +327,10 @@ fn build_envelope(
     let mut k_seal = [0u8; 32];
     unsafe {
         libsodium_sys::crypto_core_hchacha20(
-            k_seal.as_mut_ptr(), zero16.as_ptr(), s.as_ptr(), std::ptr::null(),
+            k_seal.as_mut_ptr(),
+            zero16.as_ptr(),
+            s.as_ptr(),
+            std::ptr::null(),
         );
     }
 
@@ -275,8 +341,12 @@ fn build_envelope(
     input.extend_from_slice(recipient_pk);
     unsafe {
         libsodium_sys::crypto_generichash(
-            seal_nonce.as_mut_ptr(), 24, input.as_ptr(), input.len() as u64,
-            std::ptr::null(), 0,
+            seal_nonce.as_mut_ptr(),
+            24,
+            input.as_ptr(),
+            input.len() as u64,
+            std::ptr::null(),
+            0,
         );
     }
 
@@ -284,9 +354,15 @@ fn build_envelope(
     let mut c_key_aead_len: u64 = c_key_aead.len() as u64;
     unsafe {
         libsodium_sys::crypto_aead_xchacha20poly1305_ietf_encrypt(
-            c_key_aead.as_mut_ptr(), &mut c_key_aead_len,
-            ksym.as_ptr(), 32, std::ptr::null(), 0,
-            std::ptr::null(), seal_nonce.as_ptr(), k_seal.as_ptr(),
+            c_key_aead.as_mut_ptr(),
+            &mut c_key_aead_len,
+            ksym.as_ptr(),
+            32,
+            std::ptr::null(),
+            0,
+            std::ptr::null(),
+            seal_nonce.as_ptr(),
+            k_seal.as_ptr(),
         );
     }
 
@@ -298,10 +374,15 @@ fn build_envelope(
     let mut aead_out_len: u64 = aead_out.len() as u64;
     unsafe {
         libsodium_sys::crypto_aead_xchacha20poly1305_ietf_encrypt(
-            aead_out.as_mut_ptr(), &mut aead_out_len,
-            plaintext.as_ptr(), plaintext.len() as u64,
-            std::ptr::null(), 0, std::ptr::null(),
-            payload_nonce.as_ptr(), ksym.as_ptr(),
+            aead_out.as_mut_ptr(),
+            &mut aead_out_len,
+            plaintext.as_ptr(),
+            plaintext.len() as u64,
+            std::ptr::null(),
+            0,
+            std::ptr::null(),
+            payload_nonce.as_ptr(),
+            ksym.as_ptr(),
         );
     }
     let mut c_payload = Vec::with_capacity(24 + aead_out.len());
@@ -336,7 +417,11 @@ fn diff_envelope(name: &str, stored: &[u8], computed: &[u8]) -> String {
         }
     }
     if stored.len() != computed.len() {
-        msg.push_str(&format!("\n  length differs: stored={} computed={}", stored.len(), computed.len()));
+        msg.push_str(&format!(
+            "\n  length differs: stored={} computed={}",
+            stored.len(),
+            computed.len()
+        ));
     }
     msg
 }
@@ -358,12 +443,15 @@ fn fixed<const N: usize>(v: &Value, key: &str, len: usize) -> Result<[u8; N], St
 }
 
 fn hex_any(v: &Value, key: &str) -> Result<Vec<u8>, String> {
-    let s = v.get(key).and_then(Value::as_str)
+    let s = v
+        .get(key)
+        .and_then(Value::as_str)
         .ok_or_else(|| format!("{key}: missing or non-string"))?;
     hex::decode(s).map_err(|e| format!("{key}: invalid hex: {e}"))
 }
 
 fn u64_field(v: &Value, key: &str) -> Result<u64, String> {
-    v.get(key).and_then(Value::as_u64)
+    v.get(key)
+        .and_then(Value::as_u64)
         .ok_or_else(|| format!("{key}: missing or not a u64"))
 }
