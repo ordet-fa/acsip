@@ -17,6 +17,17 @@ use std::process::ExitCode;
 
 use serde_json::{json, Value};
 
+struct EnvelopeInputs<'a> {
+    ephemeral_sk: &'a [u8; 32],
+    recipient_pk: &'a [u8; 32],
+    ksym: &'a [u8; 32],
+    payload_nonce: &'a [u8; 24],
+    plaintext: &'a [u8],
+    timestamp: u64,
+    version: u64,
+    flags: u64,
+}
+
 fn main() -> ExitCode {
     let mut kats_dir = String::from("docs/spec/test-vectors");
     let mut seed = false;
@@ -87,7 +98,7 @@ fn collect_json(dir: &str) -> Result<Vec<PathBuf>, String> {
     Ok(rd
         .filter_map(|e| e.ok())
         .map(|e| e.path())
-        .filter(|p| p.extension().map_or(false, |x| x == "json"))
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
         .collect())
 }
 
@@ -160,16 +171,16 @@ fn process_one(path: &Path, seed: bool) -> Result<(), String> {
         )?;
     }
 
-    let envelope = build_envelope(
-        &ephemeral_sk,
-        &recipient_pk,
-        &ksym,
-        &payload_nonce,
-        &plaintext,
+    let envelope = build_envelope(EnvelopeInputs {
+        ephemeral_sk: &ephemeral_sk,
+        recipient_pk: &recipient_pk,
+        ksym: &ksym,
+        payload_nonce: &payload_nonce,
+        plaintext: &plaintext,
         timestamp,
         version,
         flags,
-    );
+    });
 
     match v.get("envelope_hex").and_then(Value::as_str) {
         Some(s) => {
@@ -185,7 +196,7 @@ fn process_one(path: &Path, seed: bool) -> Result<(), String> {
         None => return Err(format!("{name}: envelope_hex is null; run with --seed")),
     }
 
-    if v.get("expected_parse").map_or(true, Value::is_null) {
+    if v.get("expected_parse").is_none_or(Value::is_null) {
         if seed {
             v["expected_parse"] = json!({
                 "n_key": 80u64,
@@ -304,16 +315,17 @@ where
     }
 }
 
-fn build_envelope(
-    ephemeral_sk: &[u8; 32],
-    recipient_pk: &[u8; 32],
-    ksym: &[u8; 32],
-    payload_nonce: &[u8; 24],
-    plaintext: &[u8],
-    timestamp: u64,
-    version: u64,
-    flags: u64,
-) -> Vec<u8> {
+fn build_envelope(inp: EnvelopeInputs<'_>) -> Vec<u8> {
+    let EnvelopeInputs {
+        ephemeral_sk,
+        recipient_pk,
+        ksym,
+        payload_nonce,
+        plaintext,
+        timestamp,
+        version,
+        flags,
+    } = inp;
     let mut s = [0u8; 32];
     unsafe {
         libsodium_sys::crypto_scalarmult_curve25519(
